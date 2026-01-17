@@ -1,8 +1,35 @@
-import { Box, Typography, Container } from '@mui/material';
-import { useAuth } from '../context/AuthContext';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+    Container,
+    Grid,
+    Card,
+    CardContent,
+    Typography,
+    Box,
+    Chip,
+    Button,
+    List,
+    ListItem,
+    ListItemText,
+    LinearProgress
+} from '@mui/material';
+import {
+    EmojiEvents,
+    EventBusy,
+    School,
+    TaskAlt,
+    AttachMoney,
+    Timer,
+    TrendingUp
+} from '@mui/icons-material';
+import { hackathonService } from '../../services/hackathonService';
+import { leaveService } from '../../services/leaveService';
+import { collegeService } from '../../services/collegeService';
+import { todoService } from '../../services/todoService';
+import { format } from 'date-fns';
 
 export default function Dashboard() {
-    const { user } = useAuth(); // Keep this line if user context is still needed, even if not directly displayed
     const navigate = useNavigate();
     const [stats, setStats] = useState({
         hackathons: 0,
