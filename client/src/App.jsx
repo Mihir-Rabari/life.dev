@@ -15,6 +15,7 @@ import HackathonsList from './pages/Hackathons/HackathonsList';
 import HackathonForm from './pages/Hackathons/HackathonForm';
 import LeavesList from './pages/Leaves/LeavesList';
 import LeaveForm from './pages/Leaves/LeaveForm';
+import CollegeTracker from './pages/College';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -94,6 +95,11 @@ function AppContent() {
                     <Route path="/leaves/:id/edit" element={
                         <ProtectedRoute>
                             <Layout><LeaveForm /></Layout>
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/college" element={
+                        <ProtectedRoute>
+                            <Layout><CollegeTracker /></Layout>
                         </ProtectedRoute>
                     } />
 
