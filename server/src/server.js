@@ -24,12 +24,13 @@ app.use(morgan('dev'));
 
 // Import Routes
 import authRoutes from './routes/auth.routes.js';
+import hackathonRoutes from './routes/hackathon.routes.js';
 
 // API Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/hackathons', hackathonRoutes);
 
 // Additional routes will be added here
-// app.use('/api/hackathons', hackathonRoutes);
 // app.use('/api/hackathons', hackathonRoutes);
 // app.use('/api/leaves', leaveRoutes);
 // app.use('/api/college', collegeRoutes);

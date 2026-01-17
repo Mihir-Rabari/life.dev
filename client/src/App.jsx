@@ -10,6 +10,8 @@ import { useState } from 'react';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
 import Dashboard from './pages/Dashboard';
+import HackathonsList from './pages/Hackathons/HackathonsList';
+import HackathonForm from './pages/Hackathons/HackathonForm';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -59,6 +61,21 @@ function AppContent() {
                     <Route path="/dashboard" element={
                         <ProtectedRoute>
                             <Dashboard />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/hackathons" element={
+                        <ProtectedRoute>
+                            <HackathonsList />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/hackathons/new" element={
+                        <ProtectedRoute>
+                            <HackathonForm />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/hackathons/:id/edit" element={
+                        <ProtectedRoute>
+                            <HackathonForm />
                         </ProtectedRoute>
                     } />
 
