@@ -22,17 +22,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));
 
-// Routes
-app.get('/api/health', (req, res) => {
-    res.json({
-        status: 'OK',
-        message: 'Life.Dev ERP API is running',
-        timestamp: new Date().toISOString()
-    });
-});
+// Import Routes
+import authRoutes from './routes/auth.routes.js';
 
-// API Routes will be imported here
-// app.use('/api/auth', authRoutes);
+// API Routes
+app.use('/api/auth', authRoutes);
+
+// Additional routes will be added here
+// app.use('/api/hackathons', hackathonRoutes);
 // app.use('/api/hackathons', hackathonRoutes);
 // app.use('/api/leaves', leaveRoutes);
 // app.use('/api/college', collegeRoutes);
