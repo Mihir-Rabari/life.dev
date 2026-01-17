@@ -1,147 +1,58 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { ThemeProvider, CssBaseline } from '@mui/material';
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import getTheme from './theme';
-import { useState } from 'react';
-import Layout from './components/Layout/Layout';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
+import { AuthProvider } from './context/AuthContext';
 
-// Pages (will be created)
-import Login from './pages/Auth/Login';
-import Register from './pages/Auth/Register';
+import Layout from './components/Layout';
+import ProtectedRoute from './components/ProtectedRoute';
+
+import Login from './pages/Login';
+import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
-import HackathonsList from './pages/Hackathons/HackathonsList';
-import HackathonForm from './pages/Hackathons/HackathonForm';
-import LeavesList from './pages/Leaves/LeavesList';
-import LeaveForm from './pages/Leaves/LeaveForm';
-import CollegeTracker from './pages/College';
-import TodoKanban from './pages/Todos/TodoKanban';
-import ExpenseTracker from './pages/Expenses';
-import HourLogger from './pages/HourLogs';
-import FocusTracker from './pages/Focus';
+import Hackathons from './pages/Hackathons';
+import HackathonForm from './pages/HackathonForm';
+import Leaves from './pages/Leaves';
+import LeaveForm from './pages/LeaveForm';
+import College from './pages/College';
+import Todos from './pages/Todos';
+import Expenses from './pages/Expenses';
+import HourLogs from './pages/HourLogs';
+import Focus from './pages/Focus';
 
-// Protected Route Component
-const ProtectedRoute = ({ children }) => {
-    const { isAuthenticated, loading } = useAuth();
+import './index.css';
 
-    if (loading) {
-        return <div>Loading...</div>;
-    }
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
 
-    return isAuthenticated ? children : <Navigate to="/login" />;
-};
+          {/* Protected Routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route element={<Layout />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/hackathons" element={<Hackathons />} />
+              <Route path="/hackathons/new" element={<HackathonForm />} />
+              <Route path="/hackathons/:id" element={<HackathonForm />} />
+              <Route path="/leaves" element={<Leaves />} />
+              <Route path="/leaves/new" element={<LeaveForm />} />
+              <Route path="/leaves/:id" element={<LeaveForm />} />
+              <Route path="/college" element={<College />} />
+              <Route path="/todos" element={<Todos />} />
+              <Route path="/expenses" element={<Expenses />} />
+              <Route path="/hourlogs" element={<HourLogs />} />
+              <Route path="/focus" element={<Focus />} />
+            </Route>
+          </Route>
 
-// Public Route (redirect to dashboard if already logged in)
-const PublicRoute = ({ children }) => {
-    const { isAuthenticated, loading } = useAuth();
-
-    if (loading) {
-        return <div>Loading...</div>;
-    }
-
-    return !isAuthenticated ? children : <Navigate to="/dashboard" />;
-};
-
-function AppContent() {
-    const { user } = useAuth();
-    const [mode, setMode] = useState(user?.preferences?.theme || 'light');
-    const theme = getTheme(mode);
-
-    return (
-        <ThemeProvider theme={theme}>
-            <CssBaseline />
-            <Router>
-                <Routes>
-                    {/* Public Routes */}
-                    <Route path="/login" element={
-                        <PublicRoute>
-                            <Login />
-                        </PublicRoute>
-                    } />
-                    <Route path="/register" element={
-                        <PublicRoute>
-                            <Register />
-                        </PublicRoute>
-                    } />
-
-                    {/* Protected Routes */}
-                    <Route path="/dashboard" element={
-                        <ProtectedRoute>
-                            <Layout><Dashboard /></Layout>
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/hackathons" element={
-                        <ProtectedRoute>
-                            <Layout><HackathonsList /></Layout>
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/hackathons/new" element={
-                        <ProtectedRoute>
-                            <Layout><HackathonForm /></Layout>
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/hackathons/:id/edit" element={
-                        <ProtectedRoute>
-                            <Layout><HackathonForm /></Layout>
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/leaves" element={
-                        <ProtectedRoute>
-                            <Layout><LeavesList /></Layout>
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/leaves/new" element={
-                        <ProtectedRoute>
-                            <Layout><LeaveForm /></Layout>
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/leaves/:id/edit" element={
-                        <ProtectedRoute>
-                            <Layout><LeaveForm /></Layout>
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/college" element={
-                        <ProtectedRoute>
-                            <Layout><CollegeTracker /></Layout>
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/todos" element={
-                        <ProtectedRoute>
-                            <Layout><TodoKanban /></Layout>
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/expenses" element={
-                        <ProtectedRoute>
-                            <Layout><ExpenseTracker /></Layout>
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/hourlogs" element={
-                        <ProtectedRoute>
-                            <Layout><HourLogger /></Layout>
-                        </ProtectedRoute>
-                    } />
-                    <Route path="/focus" element={
-                        <ProtectedRoute>
-                            <Layout><FocusTracker /></Layout>
-                        </ProtectedRoute>
-                    } />
-
-                    {/* Default redirect */}
-                    <Route path="/" element={<Navigate to="/dashboard" />} />
-                </Routes>
-            </Router>
-            <ToastContainer position="bottom-right" theme={mode} />
-        </ThemeProvider>
-    );
+          {/* Default redirect */}
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </BrowserRouter>
+      <Toaster position="bottom-right" />
+    </AuthProvider>
+  );
 }
-
-function App() {
-    return (
-        <AuthProvider>
-            <AppContent />
-        </AuthProvider>
-    );
-}
-
-export default App;

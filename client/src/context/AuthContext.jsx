@@ -1,115 +1,63 @@
-import { createContext, useState, useContext, useEffect } from 'react';
-import axios from 'axios';
+import { createContext, useContext, useState, useEffect } from 'react';
+import api from '../services/api';
 
 const AuthContext = createContext();
 
-export const useAuth = () => {
-    const context = useContext(AuthContext);
-    if (!context) {
-        throw new Error('useAuth must be used within an AuthProvider');
-    }
-    return context;
-};
-
-export const AuthProvider = ({ children }) => {
+export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
-    const [token, setToken] = useState(localStorage.getItem('token'));
     const [loading, setLoading] = useState(true);
 
-    // Set axios default header
     useEffect(() => {
+        const token = localStorage.getItem('token');
         if (token) {
-            axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-            fetchCurrentUser();
+            api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+            fetchUser();
         } else {
             setLoading(false);
         }
-    }, [token]);
+    }, []);
 
-    const fetchCurrentUser = async () => {
+    const fetchUser = async () => {
         try {
-            const response = await axios.get('/api/auth/me');
-            setUser(response.data.data.user);
+            const res = await api.get('/auth/me');
+            setUser(res.data.data);
         } catch (error) {
-            console.error('Error fetching user:', error);
-            logout();
+            localStorage.removeItem('token');
+            delete api.defaults.headers.common['Authorization'];
         } finally {
             setLoading(false);
         }
     };
 
     const login = async (email, password) => {
-        try {
-            const response = await axios.post('/api/auth/login', { email, password });
-            const { user, token } = response.data.data;
-
-            setUser(user);
-            setToken(token);
-            localStorage.setItem('token', token);
-            axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-
-            return { success: true };
-        } catch (error) {
-            return {
-                success: false,
-                message: error.response?.data?.message || 'Login failed'
-            };
-        }
+        const res = await api.post('/auth/login', { email, password });
+        const { token, user } = res.data;
+        localStorage.setItem('token', token);
+        api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+        setUser(user);
+        return user;
     };
 
     const register = async (name, email, password) => {
-        try {
-            const response = await axios.post('/api/auth/register', { name, email, password });
-            const { user, token } = response.data.data;
-
-            setUser(user);
-            setToken(token);
-            localStorage.setItem('token', token);
-            axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-
-            return { success: true };
-        } catch (error) {
-            return {
-                success: false,
-                message: error.response?.data?.message || 'Registration failed'
-            };
-        }
+        const res = await api.post('/auth/register', { name, email, password });
+        const { token, user } = res.data;
+        localStorage.setItem('token', token);
+        api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+        setUser(user);
+        return user;
     };
 
     const logout = () => {
-        setUser(null);
-        setToken(null);
         localStorage.removeItem('token');
-        delete axios.defaults.headers.common['Authorization'];
-    };
-
-    const updatePreferences = async (preferences) => {
-        try {
-            const response = await axios.put('/api/auth/preferences', preferences);
-            setUser(response.data.data.user);
-            return { success: true };
-        } catch (error) {
-            return {
-                success: false,
-                message: error.response?.data?.message || 'Failed to update preferences'
-            };
-        }
-    };
-
-    const value = {
-        user,
-        token,
-        loading,
-        login,
-        register,
-        logout,
-        updatePreferences,
-        isAuthenticated: !!user,
+        delete api.defaults.headers.common['Authorization'];
+        setUser(null);
     };
 
     return (
-        <AuthContext.Provider value={value}>
+        <AuthContext.Provider value={{ user, loading, login, register, logout }}>
             {children}
         </AuthContext.Provider>
     );
-};
+}
+
+export const useAuth = () => useContext(AuthContext);
