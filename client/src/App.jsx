@@ -17,6 +17,9 @@ import LeavesList from './pages/Leaves/LeavesList';
 import LeaveForm from './pages/Leaves/LeaveForm';
 import CollegeTracker from './pages/College';
 import TodoKanban from './pages/Todos/TodoKanban';
+import ExpenseTracker from './pages/Expenses';
+import HourLogger from './pages/HourLogs';
+import FocusTracker from './pages/Focus';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -106,6 +109,21 @@ function AppContent() {
                     <Route path="/todos" element={
                         <ProtectedRoute>
                             <Layout><TodoKanban /></Layout>
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/expenses" element={
+                        <ProtectedRoute>
+                            <Layout><ExpenseTracker /></Layout>
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/hourlogs" element={
+                        <ProtectedRoute>
+                            <Layout><HourLogger /></Layout>
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/focus" element={
+                        <ProtectedRoute>
+                            <Layout><FocusTracker /></Layout>
                         </ProtectedRoute>
                     } />
 
