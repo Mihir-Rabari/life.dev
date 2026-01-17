@@ -28,6 +28,9 @@ import hackathonRoutes from './routes/hackathon.routes.js';
 import leaveRoutes from './routes/leave.routes.js';
 import collegeRoutes from './routes/college.routes.js';
 import todoRoutes from './routes/todo.routes.js';
+import expenseRoutes from './routes/expense.routes.js';
+import hourlogRoutes from './routes/hourlog.routes.js';
+import focusRoutes from './routes/focus.routes.js';
 
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -35,8 +38,9 @@ app.use('/api/hackathons', hackathonRoutes);
 app.use('/api/leaves', leaveRoutes);
 app.use('/api/college', collegeRoutes);
 app.use('/api/todos', todoRoutes);
-
-// Additional routes will be added here
+app.use('/api/expenses', expenseRoutes);
+app.use('/api/hourlogs', hourlogRoutes);
+app.use('/api/focus', focusRoutes);
 // app.use('/api/hackathons', hackathonRoutes);
 // app.use('/api/leaves', leaveRoutes);
 // app.use('/api/college', collegeRoutes);
