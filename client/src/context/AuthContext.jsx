@@ -20,7 +20,7 @@ export function AuthProvider({ children }) {
     const fetchUser = async () => {
         try {
             const res = await api.get('/auth/me');
-            setUser(res.data.data);
+            setUser(res.data.data.user);
         } catch (error) {
             localStorage.removeItem('token');
             delete api.defaults.headers.common['Authorization'];
@@ -31,7 +31,7 @@ export function AuthProvider({ children }) {
 
     const login = async (email, password) => {
         const res = await api.post('/auth/login', { email, password });
-        const { token, user } = res.data;
+        const { token, user } = res.data.data;
         localStorage.setItem('token', token);
         api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
         setUser(user);
@@ -40,7 +40,7 @@ export function AuthProvider({ children }) {
 
     const register = async (name, email, password) => {
         const res = await api.post('/auth/register', { name, email, password });
-        const { token, user } = res.data;
+        const { token, user } = res.data.data;
         localStorage.setItem('token', token);
         api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
         setUser(user);
