@@ -18,8 +18,7 @@ import {
     Rating
 } from '@mui/material';
 import { Add as AddIcon, Delete as DeleteIcon, PlayArrow, Stop } from '@mui/icons-material';
-import { LocalizationProvider, DateTimePicker } from '@mui/x-date-pickers';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { LocalizationProvider, DateTimePicker } from '../../components/DatePickers';
 import { toast } from 'react-toastify';
 import { focusService } from '../../services/otherServices';
 import { format } from 'date-fns';

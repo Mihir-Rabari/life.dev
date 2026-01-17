@@ -17,8 +17,7 @@ import {
     Chip
 } from '@mui/material';
 import { Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
-import { LocalizationProvider, DatePicker, TimePicker } from '@mui/x-date-pickers';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { LocalizationProvider, DatePicker, TimePicker } from '../../components/DatePickers';
 import { toast } from 'react-toastify';
 import { hourlogService } from '../../services/otherServices';
 import { format } from 'date-fns';
