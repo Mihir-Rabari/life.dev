@@ -42,7 +42,13 @@ export default function College() {
     const submitAttendance = async (e) => {
         e.preventDefault();
         try {
-            await collegeService.markAttendance(formData);
+            // Map 'subject' to 'subjectId' for server and fix 'cancelled' to 'leave'
+            const payload = {
+                subjectId: formData.subjectId,
+                date: formData.date,
+                status: formData.status === 'cancelled' ? 'leave' : formData.status
+            };
+            await collegeService.markAttendance(payload);
             toast.success('Attendance marked');
             setShowDialog(null);
             setFormData({});
@@ -53,7 +59,14 @@ export default function College() {
     const submitAssignment = async (e) => {
         e.preventDefault();
         try {
-            await collegeService.createAssignment(formData);
+            // Map 'subject' to 'subjectId' for server
+            const payload = {
+                title: formData.title,
+                subjectId: formData.subjectId,
+                dueDate: formData.dueDate,
+                priority: formData.priority
+            };
+            await collegeService.createAssignment(payload);
             toast.success('Assignment added');
             setShowDialog(null);
             setFormData({});
@@ -92,7 +105,7 @@ export default function College() {
 
             {tab === 'attendance' && (
                 <div>
-                    <button onClick={() => { setShowDialog('attendance'); setFormData({ subject: '', date: '', status: 'present' }); }} className="btn btn-primary mb-4">+ Mark Attendance</button>
+                    <button onClick={() => { setShowDialog('attendance'); setFormData({ subjectId: '', date: '', status: 'present' }); }} className="btn btn-primary mb-4">+ Mark Attendance</button>
                     <div className="grid gap-4 md:grid-cols-2">
                         {attendance.map(a => (
                             <div key={a.subject._id} className="card">
@@ -112,7 +125,7 @@ export default function College() {
 
             {tab === 'assignments' && (
                 <div>
-                    <button onClick={() => { setShowDialog('assignment'); setFormData({ title: '', subject: '', dueDate: '', priority: 'medium' }); }} className="btn btn-primary mb-4">+ Add Assignment</button>
+                    <button onClick={() => { setShowDialog('assignment'); setFormData({ title: '', subjectId: '', dueDate: '', priority: 'medium' }); }} className="btn btn-primary mb-4">+ Add Assignment</button>
                     <div className="space-y-2">
                         {assignments.map(a => (
                             <div key={a._id} className="card flex justify-between items-center">
@@ -142,7 +155,7 @@ export default function College() {
                         )}
                         {showDialog === 'attendance' && (
                             <div className="space-y-3">
-                                <select className="input" value={formData.subject || ''} onChange={(e) => setFormData({ ...formData, subject: e.target.value })} required>
+                                <select className="input" value={formData.subjectId || ''} onChange={(e) => setFormData({ ...formData, subjectId: e.target.value })} required>
                                     <option value="">Select Subject</option>
                                     {subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}
                                 </select>
@@ -150,14 +163,14 @@ export default function College() {
                                 <select className="input" value={formData.status || 'present'} onChange={(e) => setFormData({ ...formData, status: e.target.value })}>
                                     <option value="present">Present</option>
                                     <option value="absent">Absent</option>
-                                    <option value="cancelled">Cancelled</option>
+                                    <option value="leave">Leave/Cancelled</option>
                                 </select>
                             </div>
                         )}
                         {showDialog === 'assignment' && (
                             <div className="space-y-3">
                                 <input className="input" placeholder="Title" value={formData.title || ''} onChange={(e) => setFormData({ ...formData, title: e.target.value })} required />
-                                <select className="input" value={formData.subject || ''} onChange={(e) => setFormData({ ...formData, subject: e.target.value })} required>
+                                <select className="input" value={formData.subjectId || ''} onChange={(e) => setFormData({ ...formData, subjectId: e.target.value })} required>
                                     <option value="">Select Subject</option>
                                     {subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}
                                 </select>
