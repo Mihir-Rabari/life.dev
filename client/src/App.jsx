@@ -5,6 +5,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import getTheme from './theme';
 import { useState } from 'react';
+import Layout from './components/Layout/Layout';
 
 // Pages (will be created)
 import Login from './pages/Auth/Login';
@@ -60,22 +61,22 @@ function AppContent() {
                     {/* Protected Routes */}
                     <Route path="/dashboard" element={
                         <ProtectedRoute>
-                            <Dashboard />
+                            <Layout><Dashboard /></Layout>
                         </ProtectedRoute>
                     } />
                     <Route path="/hackathons" element={
                         <ProtectedRoute>
-                            <HackathonsList />
+                            <Layout><HackathonsList /></Layout>
                         </ProtectedRoute>
                     } />
                     <Route path="/hackathons/new" element={
                         <ProtectedRoute>
-                            <HackathonForm />
+                            <Layout><HackathonForm /></Layout>
                         </ProtectedRoute>
                     } />
                     <Route path="/hackathons/:id/edit" element={
                         <ProtectedRoute>
-                            <HackathonForm />
+                            <Layout><HackathonForm /></Layout>
                         </ProtectedRoute>
                     } />
 

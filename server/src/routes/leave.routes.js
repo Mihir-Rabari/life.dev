@@ -1,0 +1,301 @@
+import express from 'express';
+import { body, validationResult } from 'express-validator';
+import Leave from '../models/Leave.js';
+import { protect } from '../middleware/auth.middleware.js';
+
+const router = express.Router();
+
+// All routes are protected
+router.use(protect);
+
+/**
+ * @route   GET /api/leaves
+ * @desc    Get all leaves for logged in user
+ * @access  Private
+ */
+router.get('/', async (req, res) => {
+    try {
+        const { type, status, startDate, endDate } = req.query;
+        const query = { userId: req.user.id };
+
+        if (type) {
+            query.type = type;
+        }
+
+        if (status) {
+            query.status = status;
+        }
+
+        // Date range filter
+        if (startDate || endDate) {
+            query.startDate = {};
+            if (startDate) query.startDate.$gte = new Date(startDate);
+            if (endDate) query.startDate.$lte = new Date(endDate);
+        }
+
+        const leaves = await Leave.find(query)
+            .populate('hackathonId', 'name')
+            .sort({ startDate: -1 });
+
+        res.json({
+            success: true,
+            count: leaves.length,
+            data: leaves
+        });
+    } catch (error) {
+        console.error('Get leaves error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error fetching leaves'
+        });
+    }
+});
+
+/**
+ * @route   GET /api/leaves/stats
+ * @desc    Get leave statistics
+ * @access  Private
+ */
+router.get('/stats', async (req, res) => {
+    try {
+        const currentYear = new Date().getFullYear();
+        const currentMonth = new Date().getMonth();
+
+        // Total leaves this month
+        const leavesThisMonth = await Leave.countDocuments({
+            userId: req.user.id,
+            startDate: {
+                $gte: new Date(currentYear, currentMonth, 1),
+                $lt: new Date(currentYear, currentMonth + 1, 1)
+            }
+        });
+
+        // Total leaves this year
+        const leavesThisYear = await Leave.countDocuments({
+            userId: req.user.id,
+            startDate: {
+                $gte: new Date(currentYear, 0, 1),
+                $lt: new Date(currentYear + 1, 0, 1)
+            }
+        });
+
+        // Leave breakdown by type
+        const breakdown = await Leave.aggregate([
+            {
+                $match: {
+                    userId: req.user._id,
+                    startDate: {
+                        $gte: new Date(currentYear, 0, 1)
+                    }
+                }
+            },
+            {
+                $group: {
+                    _id: '$type',
+                    count: { $sum: 1 }
+                }
+            }
+        ]);
+
+        res.json({
+            success: true,
+            data: {
+                thisMonth: leavesThisMonth,
+                thisYear: leavesThisYear,
+                breakdown: breakdown.reduce((acc, item) => {
+                    acc[item._id] = item.count;
+                    return acc;
+                }, {})
+            }
+        });
+    } catch (error) {
+        console.error('Get leave stats error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error fetching leave statistics'
+        });
+    }
+});
+
+/**
+ * @route   GET /api/leaves/:id
+ * @desc    Get single leave by ID
+ * @access  Private
+ */
+router.get('/:id', async (req, res) => {
+    try {
+        const leave = await Leave.findById(req.params.id).populate('hackathonId', 'name');
+
+        if (!leave) {
+            return res.status(404).json({
+                success: false,
+                message: 'Leave not found'
+            });
+        }
+
+        // Check ownership
+        if (leave.userId.toString() !== req.user.id) {
+            return res.status(403).json({
+                success: false,
+                message: 'Not authorized to access this leave'
+            });
+        }
+
+        res.json({
+            success: true,
+            data: leave
+        });
+    } catch (error) {
+        console.error('Get leave error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error fetching leave'
+        });
+    }
+});
+
+/**
+ * @route   POST /api/leaves
+ * @desc    Create new manual leave
+ * @access  Private
+ */
+router.post('/', [
+    body('type').isIn(['sick', 'casual', 'hackathon', 'personal', 'other']).withMessage('Invalid leave type'),
+    body('startDate').isISO8601().withMessage('Valid start date is required'),
+    body('endDate').isISO8601().withMessage('Valid end date is required')
+], async (req, res) => {
+    try {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({
+                success: false,
+                errors: errors.array()
+            });
+        }
+
+        const leaveData = {
+            ...req.body,
+            userId: req.user.id,
+            isAutoGenerated: false // Manual leaves
+        };
+
+        const leave = await Leave.create(leaveData);
+
+        res.status(201).json({
+            success: true,
+            data: leave
+        });
+    } catch (error) {
+        console.error('Create leave error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error creating leave'
+        });
+    }
+});
+
+/**
+ * @route   PUT /api/leaves/:id
+ * @desc    Update leave (only non-auto-generated or status only for auto-generated)
+ * @access  Private
+ */
+router.put('/:id', async (req, res) => {
+    try {
+        let leave = await Leave.findById(req.params.id);
+
+        if (!leave) {
+            return res.status(404).json({
+                success: false,
+                message: 'Leave not found'
+            });
+        }
+
+        // Check ownership
+        if (leave.userId.toString() !== req.user.id) {
+            return res.status(403).json({
+                success: false,
+                message: 'Not authorized to update this leave'
+            });
+        }
+
+        // If auto-generated, only allow status updates
+        if (leave.isAutoGenerated) {
+            if (req.body.status) {
+                leave.status = req.body.status;
+                await leave.save();
+            } else {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Can only update status for auto-generated leaves'
+                });
+            }
+        } else {
+            // Full update for manual leaves
+            leave = await Leave.findByIdAndUpdate(
+                req.params.id,
+                req.body,
+                { new: true, runValidators: true }
+            );
+        }
+
+        res.json({
+            success: true,
+            data: leave
+        });
+    } catch (error) {
+        console.error('Update leave error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error updating leave'
+        });
+    }
+});
+
+/**
+ * @route   DELETE /api/leaves/:id
+ * @desc    Delete leave (only manual leaves)
+ * @access  Private
+ */
+router.delete('/:id', async (req, res) => {
+    try {
+        const leave = await Leave.findById(req.params.id);
+
+        if (!leave) {
+            return res.status(404).json({
+                success: false,
+                message: 'Leave not found'
+            });
+        }
+
+        // Check ownership
+        if (leave.userId.toString() !== req.user.id) {
+            return res.status(403).json({
+                success: false,
+                message: 'Not authorized to delete this leave'
+            });
+        }
+
+        // Prevent deletion of auto-generated leaves
+        if (leave.isAutoGenerated) {
+            return res.status(400).json({
+                success: false,
+                message: 'Cannot delete auto-generated leaves. Delete the associated hackathon instead.'
+            });
+        }
+
+        await leave.deleteOne();
+
+        res.json({
+            success: true,
+            message: 'Leave deleted successfully'
+        });
+    } catch (error) {
+        console.error('Delete leave error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error deleting leave'
+        });
+    }
+});
+
+export default router;
