@@ -13,6 +13,8 @@ import Register from './pages/Auth/Register';
 import Dashboard from './pages/Dashboard';
 import HackathonsList from './pages/Hackathons/HackathonsList';
 import HackathonForm from './pages/Hackathons/HackathonForm';
+import LeavesList from './pages/Leaves/LeavesList';
+import LeaveForm from './pages/Leaves/LeaveForm';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -77,6 +79,21 @@ function AppContent() {
                     <Route path="/hackathons/:id/edit" element={
                         <ProtectedRoute>
                             <Layout><HackathonForm /></Layout>
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/leaves" element={
+                        <ProtectedRoute>
+                            <Layout><LeavesList /></Layout>
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/leaves/new" element={
+                        <ProtectedRoute>
+                            <Layout><LeaveForm /></Layout>
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/leaves/:id/edit" element={
+                        <ProtectedRoute>
+                            <Layout><LeaveForm /></Layout>
                         </ProtectedRoute>
                     } />
 
