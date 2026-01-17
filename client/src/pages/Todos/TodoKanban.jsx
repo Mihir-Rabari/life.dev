@@ -20,8 +20,7 @@ import { Add as AddIcon, Delete as DeleteIcon, Lock as LockIcon, DragIndicator }
 import { toast } from 'react-toastify';
 import { todoService } from '../../services/todoService';
 import { format } from 'date-fns';
-import { LocalizationProvider, DateTimePicker } from '@mui/x-date-pickers';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { LocalizationProvider, DateTimePicker } from '../../components/DatePickers';
 
 const priorityColors = {
     low: 'default',
@@ -213,7 +212,7 @@ export default function TodoKanban() {
     );
 
     return (
-        <LocalizationProvider dateAdapter={AdapterDateFns}>
+        <LocalizationProvider>
             <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
                 <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
                     <Typography variant="h4" fontWeight="bold">

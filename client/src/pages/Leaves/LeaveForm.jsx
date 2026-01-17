@@ -15,8 +15,7 @@ import {
     Checkbox
 } from '@mui/material';
 import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
-import { LocalizationProvider, DatePicker } from '@mui/x-date-pickers';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { LocalizationProvider, DatePicker } from '../../components/DatePickers';
 import { toast } from 'react-toastify';
 import { leaveService } from '../../services/leaveService';
 
@@ -113,7 +112,7 @@ export default function LeaveForm() {
     };
 
     return (
-        <LocalizationProvider dateAdapter={AdapterDateFns}>
+        <LocalizationProvider>
             <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
                 <Box mb={3}>
                     <Button

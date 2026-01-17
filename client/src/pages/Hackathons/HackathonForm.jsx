@@ -16,8 +16,7 @@ import {
     Divider
 } from '@mui/material';
 import { ArrowBack as ArrowBackIcon, Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
-import { LocalizationProvider, DatePicker, TimePicker } from '@mui/x-date-pickers';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { LocalizationProvider, DatePicker, TimePicker } from '../../components/DatePickers';
 import { toast } from 'react-toastify';
 import { hackathonService } from '../../services/hackathonService';
 import { format } from 'date-fns';
@@ -169,7 +168,7 @@ export default function HackathonForm() {
     };
 
     return (
-        <LocalizationProvider dateAdapter={AdapterDateFns}>
+        <LocalizationProvider>
             <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
                 <Box mb={3}>
                     <Button
