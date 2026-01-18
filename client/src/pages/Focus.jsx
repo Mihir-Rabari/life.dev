@@ -85,8 +85,7 @@ export default function Focus() {
                             <select className="input" value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })}>
                                 <option value="study">Study</option>
                                 <option value="work">Work</option>
-                                <option value="project">Project</option>
-                                <option value="reading">Reading</option>
+                                <option value="hackathon">Hackathon</option>
                                 <option value="other">Other</option>
                             </select>
                             <div className="grid grid-cols-2 gap-2">
