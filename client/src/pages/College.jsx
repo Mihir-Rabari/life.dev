@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { collegeService } from '../services/dataServices';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
@@ -91,13 +92,16 @@ export default function College() {
                     <button onClick={() => { setShowDialog('subject'); setFormData({ name: '', code: '', faculty: '', targetAttendance: 75 }); }} className="btn btn-primary mb-4">+ Add Subject</button>
                     <div className="grid gap-2">
                         {subjects.map(s => (
-                            <div key={s._id} className="card flex justify-between">
+                            <Link key={s._id} to={`/college/subjects/${s._id}`} className="card flex justify-between hover:border-primary-500 transition-colors">
                                 <div>
-                                    <p className="font-medium">{s.name}</p>
+                                    <p className="font-medium text-primary-600 hover:underline">{s.name}</p>
                                     <p className="text-sm text-gray-500">{s.code} • {s.faculty}</p>
                                 </div>
-                                <span className="text-sm">Target: {s.targetAttendance}%</span>
-                            </div>
+                                <div className="text-right">
+                                    <span className="text-sm">Target: {s.targetAttendance}%</span>
+                                    <p className="text-xs text-gray-400">Click to view →</p>
+                                </div>
+                            </Link>
                         ))}
                     </div>
                 </div>

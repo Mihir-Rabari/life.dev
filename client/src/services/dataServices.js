@@ -22,6 +22,7 @@ export const collegeService = {
     createSubject: (data) => api.post('/college/subjects', data),
     updateSubject: (id, data) => api.put(`/college/subjects/${id}`, data),
     deleteSubject: (id) => api.delete(`/college/subjects/${id}`),
+    getAttendance: (params) => api.get('/college/attendance', { params }),
     getAttendanceStats: () => api.get('/college/attendance/stats'),
     markAttendance: (data) => api.post('/college/attendance', data),
     getAssignments: () => api.get('/college/assignments'),

@@ -13,6 +13,7 @@ import HackathonForm from './pages/HackathonForm';
 import Leaves from './pages/Leaves';
 import LeaveForm from './pages/LeaveForm';
 import College from './pages/College';
+import SubjectDetail from './pages/SubjectDetail';
 import Todos from './pages/Todos';
 import Expenses from './pages/Expenses';
 import HourLogs from './pages/HourLogs';
@@ -40,6 +41,7 @@ export default function App() {
               <Route path="/leaves/new" element={<LeaveForm />} />
               <Route path="/leaves/:id" element={<LeaveForm />} />
               <Route path="/college" element={<College />} />
+              <Route path="/college/subjects/:id" element={<SubjectDetail />} />
               <Route path="/todos" element={<Todos />} />
               <Route path="/expenses" element={<Expenses />} />
               <Route path="/hourlogs" element={<HourLogs />} />
