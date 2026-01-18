@@ -2,9 +2,22 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { leaveService } from '../services/dataServices';
 import toast from 'react-hot-toast';
+import { differenceInDays } from 'date-fns';
 
-const leaveTypes = ['sick', 'casual', 'hackathon', 'personal', 'other'];
-const statusOptions = ['planned', 'approved', 'rejected', 'completed'];
+const typeConfig = {
+    sick: { icon: '🤒', color: 'bg-danger-50 border-danger-300 text-danger-700' },
+    casual: { icon: '🏖️', color: 'bg-info-50 border-info-300 text-info-700' },
+    hackathon: { icon: '🏆', color: 'bg-primary-50 border-primary-300 text-primary-700' },
+    personal: { icon: '👤', color: 'bg-slate-100 border-slate-300 text-slate-700' },
+    other: { icon: '📋', color: 'bg-slate-100 border-slate-300 text-slate-700' }
+};
+
+const statusConfig = {
+    planned: { icon: '📅', color: 'bg-info-50 border-info-300 text-info-700' },
+    approved: { icon: '✅', color: 'bg-success-50 border-success-300 text-success-700' },
+    rejected: { icon: '❌', color: 'bg-danger-50 border-danger-300 text-danger-700' },
+    completed: { icon: '✔️', color: 'bg-slate-100 border-slate-300 text-slate-700' }
+};
 
 export default function LeaveForm() {
     const { id } = useParams();
@@ -50,7 +63,6 @@ export default function LeaveForm() {
             if (isAuto) {
                 payload = { status: formData.status };
             } else {
-                // Convert dates to ISO8601 format
                 payload = {
                     type: formData.type,
                     startDate: new Date(formData.startDate).toISOString(),
@@ -74,46 +86,136 @@ export default function LeaveForm() {
         }
     };
 
+    const dayCount = formData.startDate && formData.endDate
+        ? differenceInDays(new Date(formData.endDate), new Date(formData.startDate)) + 1
+        : 0;
+
     return (
-        <div className="max-w-xl mx-auto">
-            <h1 className="text-2xl font-bold mb-6">{isEdit ? 'Edit' : 'Add'} Leave</h1>
+        <div className="max-w-xl mx-auto space-y-6">
+            {/* Back Button */}
+            <button onClick={() => navigate('/leaves')} className="flex items-center gap-2 text-slate-500 hover:text-primary-500 transition-colors font-medium">
+                <span>←</span> Back to Leaves
+            </button>
+
+            {/* Header */}
+            <div className="text-center">
+                <span className="text-5xl mb-4 block">📅</span>
+                <h1 className="text-2xl font-bold text-slate-800">{isEdit ? 'Edit' : 'Request'} Leave</h1>
+                <p className="text-slate-500 mt-1">{isEdit ? 'Update leave details' : 'Plan your time off'}</p>
+            </div>
+
+            {/* Auto-generated Warning */}
             {isAuto && (
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
-                    <p className="text-yellow-800 text-sm">This is an auto-generated leave. You can only update the status.</p>
+                <div className="bg-warning-50 border border-warning-200 rounded-xl p-4 flex items-start gap-3">
+                    <span className="text-xl">🔗</span>
+                    <div>
+                        <p className="font-medium text-warning-800">Auto-generated Leave</p>
+                        <p className="text-warning-700 text-sm">This leave was created from a hackathon. You can only update the status.</p>
+                    </div>
                 </div>
             )}
-            <form onSubmit={handleSubmit} className="card space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                    <div>
-                        <label className="label">Type</label>
-                        <select className="input" value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} disabled={isAuto}>
-                            {leaveTypes.map(t => <option key={t} value={t}>{t}</option>)}
-                        </select>
-                    </div>
-                    <div>
-                        <label className="label">Status</label>
-                        <select className="input" value={formData.status} onChange={(e) => setFormData({ ...formData, status: e.target.value })}>
-                            {statusOptions.map(s => <option key={s} value={s}>{s}</option>)}
-                        </select>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="card space-y-6">
+                {/* Leave Type */}
+                <div className="space-y-4">
+                    <h3 className="font-semibold text-slate-700 flex items-center gap-2">
+                        <span>📋</span> Leave Type
+                    </h3>
+                    <div className="grid grid-cols-5 gap-2">
+                        {Object.entries(typeConfig).map(([key, { icon, color }]) => (
+                            <button
+                                key={key}
+                                type="button"
+                                onClick={() => !isAuto && setFormData({ ...formData, type: key })}
+                                disabled={isAuto}
+                                className={`py-3 rounded-xl border-2 font-medium text-sm capitalize transition-all ${formData.type === key
+                                        ? color + ' ring-2 ring-offset-1 ring-primary-300'
+                                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                                    } ${isAuto ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            >
+                                <span className="text-xl block mb-1">{icon}</span>
+                                <span className="text-xs">{key}</span>
+                            </button>
+                        ))}
                     </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                    <div>
-                        <label className="label">Start Date</label>
-                        <input type="date" className="input" value={formData.startDate} onChange={(e) => setFormData({ ...formData, startDate: e.target.value })} disabled={isAuto} required />
-                    </div>
-                    <div>
-                        <label className="label">End Date</label>
-                        <input type="date" className="input" value={formData.endDate} onChange={(e) => setFormData({ ...formData, endDate: e.target.value })} disabled={isAuto} required />
+
+                <div className="divider"></div>
+
+                {/* Dates */}
+                <div className="space-y-4">
+                    <h3 className="font-semibold text-slate-700 flex items-center gap-2">
+                        <span>📆</span> Duration
+                        {dayCount > 0 && (
+                            <span className="badge badge-primary ml-auto">{dayCount} day{dayCount > 1 ? 's' : ''}</span>
+                        )}
+                    </h3>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <label className="label">Start Date *</label>
+                            <input type="date" className="input" value={formData.startDate} onChange={(e) => setFormData({ ...formData, startDate: e.target.value })} disabled={isAuto} required />
+                        </div>
+                        <div>
+                            <label className="label">End Date *</label>
+                            <input type="date" className="input" value={formData.endDate} onChange={(e) => setFormData({ ...formData, endDate: e.target.value })} disabled={isAuto} required />
+                        </div>
                     </div>
                 </div>
-                <div>
-                    <label className="label">Reason</label>
-                    <textarea className="input" rows={3} value={formData.reason} onChange={(e) => setFormData({ ...formData, reason: e.target.value })} disabled={isAuto} />
+
+                <div className="divider"></div>
+
+                {/* Status */}
+                <div className="space-y-4">
+                    <h3 className="font-semibold text-slate-700 flex items-center gap-2">
+                        <span>🎯</span> Status
+                    </h3>
+                    <div className="grid grid-cols-4 gap-2">
+                        {Object.entries(statusConfig).map(([key, { icon, color }]) => (
+                            <button
+                                key={key}
+                                type="button"
+                                onClick={() => setFormData({ ...formData, status: key })}
+                                className={`py-3 rounded-xl border-2 font-medium text-sm capitalize transition-all ${formData.status === key
+                                        ? color + ' ring-2 ring-offset-1 ring-primary-300'
+                                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                                    }`}
+                            >
+                                <span className="text-xl block mb-1">{icon}</span>
+                                <span className="text-xs">{key}</span>
+                            </button>
+                        ))}
+                    </div>
                 </div>
-                <div className="flex gap-2 justify-end">
-                    <button type="button" onClick={() => navigate('/leaves')} className="btn btn-secondary">Cancel</button>
-                    <button type="submit" className="btn btn-primary" disabled={loading}>{loading ? 'Saving...' : 'Save'}</button>
+
+                <div className="divider"></div>
+
+                {/* Reason */}
+                <div className="space-y-4">
+                    <h3 className="font-semibold text-slate-700 flex items-center gap-2">
+                        <span>📝</span> Details
+                    </h3>
+                    <div>
+                        <label className="label">Reason</label>
+                        <textarea className="input" rows={3} placeholder="Why are you taking this leave?" value={formData.reason} onChange={(e) => setFormData({ ...formData, reason: e.target.value })} disabled={isAuto} />
+                    </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-3 justify-end pt-4 border-t border-slate-100">
+                    <button type="button" onClick={() => navigate('/leaves')} className="btn btn-secondary">
+                        Cancel
+                    </button>
+                    <button type="submit" className="btn btn-primary" disabled={loading}>
+                        {loading ? (
+                            <span className="flex items-center gap-2">
+                                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                                Saving...
+                            </span>
+                        ) : (
+                            isEdit ? 'Update Leave' : 'Request Leave'
+                        )}
+                    </button>
                 </div>
             </form>
         </div>
