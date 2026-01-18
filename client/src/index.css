@@ -292,4 +292,42 @@ body {
   .text-gradient {
     @apply bg-clip-text text-transparent bg-gradient-to-r;
   }
+
+  /* Safe area for mobile bottom navigation */
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 1023px) {
+  .page-header {
+    @apply flex-col items-start gap-4;
+  }
+
+  .section-title {
+    @apply text-xl;
+  }
+
+  .stat-card {
+    @apply p-4;
+  }
+
+  .stat-value {
+    @apply text-xl;
+  }
+
+  .dialog-content {
+    @apply mx-4 max-h-[80vh] overflow-y-auto;
+  }
+}
+
+@media (max-width: 639px) {
+  .card {
+    @apply p-4;
+  }
+
+  .btn {
+    @apply px-4 py-2 text-sm;
+  }
 }

@@ -176,7 +176,7 @@ export default function Todos() {
 
             {/* Stats */}
             {stats && (
-                <div className="grid grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="stat-card border-slate-300">
                         <div className="flex items-center gap-3">
                             <span className="text-2xl">📋</span>
@@ -217,7 +217,7 @@ export default function Todos() {
             )}
 
             {/* Kanban Board */}
-            <div className="grid grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
                 <Column title="To Do" items={todos.todo} status="todo" color="bg-slate-200 text-slate-600" icon="📋" />
                 <Column title="In Progress" items={todos.in_progress} status="in_progress" color="bg-info-100 text-info-700" icon="🔄" />
                 <Column title="Completed" items={todos.completed} status="completed" color="bg-success-100 text-success-700" icon="✅" />

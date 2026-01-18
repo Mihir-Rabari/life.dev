@@ -72,7 +72,7 @@ export default function Dashboard() {
             </div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
                 {statCards.map((card, i) => (
                     <div key={i} className={`stat-card ${card.color}`}>
                         <div className="flex items-start justify-between">
