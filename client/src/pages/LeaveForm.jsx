@@ -46,12 +46,24 @@ export default function LeaveForm() {
         e.preventDefault();
         setLoading(true);
         try {
-            const payload = isAuto ? { status: formData.status } : formData;
+            let payload;
+            if (isAuto) {
+                payload = { status: formData.status };
+            } else {
+                // Convert dates to ISO8601 format
+                payload = {
+                    type: formData.type,
+                    startDate: new Date(formData.startDate).toISOString(),
+                    endDate: new Date(formData.endDate).toISOString(),
+                    reason: formData.reason,
+                    status: formData.status
+                };
+            }
             if (isEdit) {
                 await leaveService.update(id, payload);
                 toast.success('Leave updated');
             } else {
-                await leaveService.create(formData);
+                await leaveService.create(payload);
                 toast.success('Leave created');
             }
             navigate('/leaves');

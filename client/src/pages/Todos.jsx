@@ -41,7 +41,18 @@ export default function Todos() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            await todoService.create({ ...formData, status: 'todo' });
+            const payload = {
+                title: formData.title,
+                description: formData.description,
+                category: formData.category,
+                priority: formData.priority,
+                status: 'todo'
+            };
+            // Convert dueDate to ISO8601 if provided
+            if (formData.dueDate) {
+                payload.dueDate = new Date(formData.dueDate).toISOString();
+            }
+            await todoService.create(payload);
             toast.success('Todo created');
             setShowDialog(false);
             setFormData({ title: '', description: '', dueDate: '', category: 'personal', priority: 'medium' });

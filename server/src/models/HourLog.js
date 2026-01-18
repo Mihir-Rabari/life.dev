@@ -32,7 +32,7 @@ const hourLogSchema = new mongoose.Schema({
     },
     duration: {
         type: Number, // in minutes
-        required: true
+        default: 0
     },
     notes: {
         type: String,

@@ -24,7 +24,16 @@ export default function Focus() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            await focusService.create(formData);
+            // Convert datetime-local to ISO8601 format
+            const payload = {
+                activity: formData.activity,
+                category: formData.category,
+                startTime: new Date(formData.startTime).toISOString(),
+                endTime: new Date(formData.endTime).toISOString(),
+                focusQuality: formData.focusQuality,
+                distractionsCount: formData.distractions  // Server expects distractionsCount
+            };
+            await focusService.create(payload);
             toast.success('Session logged');
             setShowDialog(false);
             setFormData({ activity: '', category: 'study', startTime: '', endTime: '', focusQuality: 3, distractions: 0 });

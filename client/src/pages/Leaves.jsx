@@ -50,7 +50,7 @@ export default function Leaves() {
                 <div className="grid grid-cols-3 gap-4 mb-6">
                     <div className="card"><p className="text-sm text-gray-500">This Month</p><p className="text-2xl font-bold">{stats.thisMonth}</p></div>
                     <div className="card"><p className="text-sm text-gray-500">This Year</p><p className="text-2xl font-bold">{stats.thisYear}</p></div>
-                    <div className="card"><p className="text-sm text-gray-500">Total</p><p className="text-2xl font-bold">{stats.total}</p></div>
+                    <div className="card"><p className="text-sm text-gray-500">Types</p><p className="text-2xl font-bold">{Object.keys(stats.breakdown || {}).length}</p></div>
                 </div>
             )}
 

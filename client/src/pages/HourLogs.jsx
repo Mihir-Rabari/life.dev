@@ -24,7 +24,21 @@ export default function HourLogs() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            await hourlogService.create(formData);
+            // Combine date and time into ISO8601 datetime strings
+            const startDateTime = new Date(`${formData.date}T${formData.startTime}`);
+            const endDateTime = new Date(`${formData.date}T${formData.endTime}`);
+            // Calculate duration in minutes
+            const duration = Math.round((endDateTime - startDateTime) / (1000 * 60));
+
+            const payload = {
+                activity: formData.activity,
+                category: formData.category,
+                date: formData.date,
+                startTime: startDateTime.toISOString(),
+                endTime: endDateTime.toISOString(),
+                duration: duration
+            };
+            await hourlogService.create(payload);
             toast.success('Logged');
             setShowDialog(false);
             setFormData({ activity: '', category: 'work', date: '', startTime: '', endTime: '' });
