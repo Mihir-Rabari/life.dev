@@ -10,6 +10,7 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import Hackathons from './pages/Hackathons';
 import HackathonForm from './pages/HackathonForm';
+import HackathonDetail from './pages/HackathonDetail';
 import Leaves from './pages/Leaves';
 import LeaveForm from './pages/LeaveForm';
 import College from './pages/College';
@@ -37,6 +38,7 @@ export default function App() {
               <Route path="/hackathons" element={<Hackathons />} />
               <Route path="/hackathons/new" element={<HackathonForm />} />
               <Route path="/hackathons/:id" element={<HackathonForm />} />
+              <Route path="/hackathons/:id/view" element={<HackathonDetail />} />
               <Route path="/leaves" element={<Leaves />} />
               <Route path="/leaves/new" element={<LeaveForm />} />
               <Route path="/leaves/:id" element={<LeaveForm />} />

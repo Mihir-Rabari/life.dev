@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import {
+    LayoutDashboard, Trophy, Calendar, GraduationCap, CheckSquare,
+    Wallet, Clock, Target, LogOut, Menu, X
+} from 'lucide-react';
 
 const navItems = [
-    { path: '/dashboard', label: 'Dashboard', icon: '📊' },
-    { path: '/hackathons', label: 'Hackathons', icon: '🏆' },
-    { path: '/leaves', label: 'Leaves', icon: '📅' },
-    { path: '/college', label: 'College', icon: '📚' },
-    { path: '/todos', label: 'Todos', icon: '✅' },
-    { path: '/expenses', label: 'Expenses', icon: '💰' },
-    { path: '/hourlogs', label: 'Hours', icon: '⏱️' },
-    { path: '/focus', label: 'Focus', icon: '🎯' },
+    { path: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
+    { path: '/hackathons', label: 'Hackathons', Icon: Trophy },
+    { path: '/leaves', label: 'Leaves', Icon: Calendar },
+    { path: '/college', label: 'College', Icon: GraduationCap },
+    { path: '/todos', label: 'Todos', Icon: CheckSquare },
+    { path: '/expenses', label: 'Expenses', Icon: Wallet },
+    { path: '/hourlogs', label: 'Hours', Icon: Clock },
+    { path: '/focus', label: 'Focus', Icon: Target },
 ];
 
 export default function Layout() {
@@ -39,7 +43,7 @@ export default function Layout() {
                     onClick={() => setSidebarOpen(!sidebarOpen)}
                     className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-white/10 transition-colors"
                 >
-                    <span className="text-2xl">{sidebarOpen ? '✕' : '☰'}</span>
+                    {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
                 </button>
             </header>
 
@@ -85,7 +89,7 @@ export default function Layout() {
                                 }`
                             }
                         >
-                            <span className="text-xl">{item.icon}</span>
+                            <item.Icon className="w-5 h-5" />
                             <span className="text-sm">{item.label}</span>
                         </NavLink>
                     ))}
@@ -110,7 +114,7 @@ export default function Layout() {
                         onClick={handleLogout}
                         className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 text-slate-400 hover:bg-danger-500/20 hover:text-danger-400 transition-all duration-200 text-sm font-medium"
                     >
-                        <span>🚪</span>
+                        <LogOut className="w-4 h-4" />
                         <span>Logout</span>
                     </button>
                 </div>
@@ -137,7 +141,7 @@ export default function Layout() {
                                 }`
                             }
                         >
-                            <span className="text-xl">{item.icon}</span>
+                            <item.Icon className="w-5 h-5" />
                             <span className="text-[10px] mt-0.5 font-medium">{item.label}</span>
                         </NavLink>
                     ))}

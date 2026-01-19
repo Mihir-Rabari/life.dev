@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { collegeService } from '../services/dataServices';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, addMonths, subMonths, isSameDay } from 'date-fns';
 import toast from 'react-hot-toast';
+import { ArrowLeft, ChevronLeft, ChevronRight, CheckCircle, XCircle, Calendar, Clock, User, AlertTriangle, Check, X } from 'lucide-react';
 
 export default function SubjectDetail() {
     const { id } = useParams();
@@ -43,15 +44,6 @@ export default function SubjectDetail() {
 
     const getAttendanceForDate = (date) => {
         return attendance.find(a => isSameDay(new Date(a.date), date));
-    };
-
-    const getStatusStyles = (status) => {
-        switch (status) {
-            case 'present': return 'bg-success-500 text-white shadow-sm';
-            case 'absent': return 'bg-danger-500 text-white shadow-sm';
-            case 'leave': return 'bg-warning-500 text-white shadow-sm';
-            default: return 'bg-slate-50 hover:bg-slate-100';
-        }
     };
 
     const handleDateClick = (date) => {
@@ -105,23 +97,31 @@ export default function SubjectDetail() {
     if (!subject) return null;
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-6 max-w-4xl mx-auto">
             {/* Back Button */}
             <button onClick={() => navigate('/college')} className="flex items-center gap-2 text-slate-500 hover:text-primary-500 transition-colors font-medium">
-                <span>←</span> Back to College
+                <ArrowLeft className="w-4 h-4" /> Back to College
             </button>
 
             {/* Subject Header */}
             <div className={`card bg-gradient-to-r ${meetsTarget ? 'from-success-600 to-success-500' : 'from-danger-600 to-danger-500'} text-white border-0`}>
                 <div className="flex justify-between items-start">
                     <div>
-                        <h1 className="text-3xl font-bold">{subject.name}</h1>
-                        <p className="text-white/80 mt-1">{subject.code} • 👨‍🏫 {subject.faculty}</p>
+                        <h1 className="text-2xl font-bold">{subject.name}</h1>
+                        <p className="text-white/80 mt-1 flex items-center gap-2">
+                            <span className="font-mono">{subject.code}</span>
+                            <span>•</span>
+                            <User className="w-4 h-4" />
+                            <span>{subject.faculty}</span>
+                        </p>
                     </div>
                     <div className="text-right">
-                        <p className="text-5xl font-bold">{attendancePercent}%</p>
+                        <p className="text-4xl font-bold">{attendancePercent}%</p>
                         <p className="text-white/80 text-sm mt-1">Target: {subject.targetAttendance}%</p>
-                        <span className="inline-block mt-2 text-lg">{meetsTarget ? '✅ On Track' : '⚠️ Below Target'}</span>
+                        <span className="inline-flex items-center gap-1 mt-2 text-sm">
+                            {meetsTarget ? <CheckCircle className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
+                            {meetsTarget ? 'On Track' : 'Below Target'}
+                        </span>
                     </div>
                 </div>
             </div>
@@ -130,7 +130,9 @@ export default function SubjectDetail() {
             <div className="grid grid-cols-3 gap-4">
                 <div className="stat-card border-success-500">
                     <div className="flex items-center gap-3">
-                        <span className="text-3xl">✅</span>
+                        <div className="p-2 rounded-xl bg-success-50">
+                            <CheckCircle className="w-5 h-5 text-success-600" />
+                        </div>
                         <div>
                             <p className="stat-value text-success-600">{presentClasses}</p>
                             <p className="stat-label">Present</p>
@@ -139,7 +141,9 @@ export default function SubjectDetail() {
                 </div>
                 <div className="stat-card border-danger-500">
                     <div className="flex items-center gap-3">
-                        <span className="text-3xl">❌</span>
+                        <div className="p-2 rounded-xl bg-danger-50">
+                            <XCircle className="w-5 h-5 text-danger-600" />
+                        </div>
                         <div>
                             <p className="stat-value text-danger-600">{absentClasses}</p>
                             <p className="stat-label">Absent</p>
@@ -148,7 +152,9 @@ export default function SubjectDetail() {
                 </div>
                 <div className="stat-card border-warning-500">
                     <div className="flex items-center gap-3">
-                        <span className="text-3xl">📅</span>
+                        <div className="p-2 rounded-xl bg-warning-50">
+                            <Calendar className="w-5 h-5 text-warning-600" />
+                        </div>
                         <div>
                             <p className="stat-value text-warning-600">{leaveClasses}</p>
                             <p className="stat-label">Leave</p>
@@ -159,74 +165,89 @@ export default function SubjectDetail() {
 
             {/* Calendar */}
             <div className="card">
-                {/* Legend at top */}
-                <div className="flex gap-4 justify-center mb-6 p-3 bg-slate-50 rounded-xl">
-                    <span className="flex items-center gap-2 text-sm font-medium">
-                        <span className="w-4 h-4 rounded bg-success-500"></span> Present
-                    </span>
-                    <span className="flex items-center gap-2 text-sm font-medium">
-                        <span className="w-4 h-4 rounded bg-danger-500"></span> Absent
-                    </span>
-                    <span className="flex items-center gap-2 text-sm font-medium">
-                        <span className="w-4 h-4 rounded bg-warning-500"></span> Leave
-                    </span>
-                    <span className="flex items-center gap-2 text-sm font-medium">
-                        <span className="w-4 h-4 rounded bg-slate-100 border border-slate-200"></span> No class
-                    </span>
-                </div>
-
-                {/* Month Navigation */}
-                <div className="flex justify-between items-center mb-6">
-                    <button onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="btn btn-secondary">
-                        ← Previous
+                {/* Header with controls */}
+                <div className="flex items-center justify-between mb-6">
+                    <button
+                        onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
+                        className="btn btn-secondary btn-sm"
+                    >
+                        <ChevronLeft className="w-4 h-4" />
                     </button>
                     <h2 className="text-xl font-bold text-slate-800">{format(currentMonth, 'MMMM yyyy')}</h2>
-                    <button onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="btn btn-secondary">
-                        Next →
+                    <button
+                        onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
+                        className="btn btn-secondary btn-sm"
+                    >
+                        <ChevronRight className="w-4 h-4" />
                     </button>
+                </div>
+
+                {/* Legend */}
+                <div className="flex gap-6 justify-center mb-6 py-3 px-4 bg-slate-50 rounded-xl">
+                    <span className="flex items-center gap-2 text-sm">
+                        <span className="w-3 h-3 rounded-full bg-success-500"></span> Present
+                    </span>
+                    <span className="flex items-center gap-2 text-sm">
+                        <span className="w-3 h-3 rounded-full bg-danger-500"></span> Absent
+                    </span>
+                    <span className="flex items-center gap-2 text-sm">
+                        <span className="w-3 h-3 rounded-full bg-warning-500"></span> Leave
+                    </span>
+                    <span className="flex items-center gap-2 text-sm">
+                        <span className="w-3 h-3 rounded-full bg-slate-200"></span> No class
+                    </span>
                 </div>
 
                 {/* Weekday Headers */}
-                <div className="grid grid-cols-7 gap-2 mb-3">
+                <div className="grid grid-cols-7 gap-1 mb-2">
                     {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-                        <div key={day} className="text-center text-sm font-semibold text-slate-500 py-2">
+                        <div key={day} className="text-center text-xs font-semibold text-slate-500 py-2">
                             {day}
                         </div>
                     ))}
                 </div>
 
                 {/* Calendar Grid */}
-                <div className="grid grid-cols-7 gap-2">
-                    {/* Empty cells for days before month starts */}
+                <div className="grid grid-cols-7 gap-1">
+                    {/* Empty cells */}
                     {Array.from({ length: startDayOfWeek }).map((_, i) => (
-                        <div key={`empty-${i}`} className="aspect-square"></div>
+                        <div key={`empty-${i}`}></div>
                     ))}
 
-                    {/* Days of month */}
+                    {/* Days */}
                     {daysInMonth.map(day => {
                         const att = getAttendanceForDate(day);
                         const isToday = isSameDay(day, new Date());
                         const isFuture = day > new Date();
 
+                        let bgClass = 'bg-slate-100 hover:bg-slate-200';
+                        let textClass = 'text-slate-600';
+
+                        if (att?.status === 'present') {
+                            bgClass = 'bg-success-500';
+                            textClass = 'text-white';
+                        } else if (att?.status === 'absent') {
+                            bgClass = 'bg-danger-500';
+                            textClass = 'text-white';
+                        } else if (att?.status === 'leave') {
+                            bgClass = 'bg-warning-500';
+                            textClass = 'text-white';
+                        }
+
                         return (
-                            <div
+                            <button
                                 key={day.toISOString()}
                                 onClick={() => !isFuture && !att && handleDateClick(day)}
+                                disabled={isFuture || att}
                                 className={`
-                                    aspect-square flex flex-col items-center justify-center rounded-xl text-sm font-semibold transition-all duration-200
-                                    ${att ? getStatusStyles(att.status) : 'bg-slate-50 hover:bg-slate-100 hover:scale-105'}
-                                    ${isToday ? 'ring-3 ring-primary-500 ring-offset-2' : ''}
-                                    ${isFuture ? 'opacity-30 cursor-not-allowed' : att ? 'cursor-default' : 'cursor-pointer'}
+                                    aspect-square flex items-center justify-center rounded-lg text-sm font-medium transition-all
+                                    ${bgClass} ${textClass}
+                                    ${isToday ? 'ring-2 ring-primary-500 ring-offset-2' : ''}
+                                    ${isFuture ? 'opacity-30 cursor-not-allowed' : att ? 'cursor-default' : 'cursor-pointer hover:scale-105'}
                                 `}
-                                title={att ? `${att.status} on ${format(day, 'MMM dd')}` : isFuture ? 'Future date' : 'Click to mark attendance'}
                             >
-                                <span className={isToday ? 'text-base' : ''}>{format(day, 'd')}</span>
-                                {att && (
-                                    <span className="text-xs mt-0.5">
-                                        {att.status === 'present' ? '✓' : att.status === 'absent' ? '✗' : '○'}
-                                    </span>
-                                )}
-                            </div>
+                                {format(day, 'd')}
+                            </button>
                         );
                     })}
                 </div>
@@ -238,27 +259,28 @@ export default function SubjectDetail() {
                     <div className="dialog-content max-w-sm">
                         <div className="dialog-header">
                             <h2 className="text-lg font-bold text-slate-800">Mark Attendance</h2>
-                            <p className="text-sm text-slate-500 mt-1">
-                                📅 {format(selectedDate, 'EEEE, MMMM d, yyyy')}
+                            <p className="text-sm text-slate-500 mt-1 flex items-center gap-2">
+                                <Calendar className="w-4 h-4" />
+                                {format(selectedDate, 'EEEE, MMMM d, yyyy')}
                             </p>
                         </div>
                         <div className="dialog-body">
                             <div className="grid grid-cols-3 gap-3">
                                 {[
-                                    { value: 'present', label: 'Present', icon: '✅', color: 'bg-success-50 border-success-200 text-success-700' },
-                                    { value: 'absent', label: 'Absent', icon: '❌', color: 'bg-danger-50 border-danger-200 text-danger-700' },
-                                    { value: 'leave', label: 'Leave', icon: '📅', color: 'bg-warning-50 border-warning-200 text-warning-700' }
+                                    { value: 'present', label: 'Present', Icon: Check, color: 'bg-success-50 border-success-300 text-success-700' },
+                                    { value: 'absent', label: 'Absent', Icon: X, color: 'bg-danger-50 border-danger-300 text-danger-700' },
+                                    { value: 'leave', label: 'Leave', Icon: Calendar, color: 'bg-warning-50 border-warning-300 text-warning-700' }
                                 ].map(opt => (
                                     <button
                                         key={opt.value}
                                         type="button"
                                         onClick={() => setMarkStatus(opt.value)}
                                         className={`py-4 rounded-xl border-2 font-medium transition-all ${markStatus === opt.value
-                                                ? opt.color + ' border-opacity-100 scale-105'
+                                                ? opt.color + ' ring-2 ring-offset-1 ring-primary-300'
                                                 : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                                             }`}
                                     >
-                                        <span className="text-2xl block mb-1">{opt.icon}</span>
+                                        <opt.Icon className="w-6 h-6 mx-auto mb-1" />
                                         <span className="text-sm">{opt.label}</span>
                                     </button>
                                 ))}

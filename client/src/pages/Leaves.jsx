@@ -3,20 +3,24 @@ import { Link } from 'react-router-dom';
 import { leaveService } from '../services/dataServices';
 import { format, differenceInDays } from 'date-fns';
 import toast from 'react-hot-toast';
+import {
+    Calendar, Plus, HeartPulse, Palmtree, Trophy, User, FileText,
+    Clock, CheckCircle, XCircle, Check, Pencil, Trash2, Link2
+} from 'lucide-react';
 
 const typeConfig = {
-    sick: { icon: '🤒', color: 'border-danger-500', badge: 'badge-danger' },
-    casual: { icon: '🏖️', color: 'border-info-500', badge: 'badge-info' },
-    hackathon: { icon: '🏆', color: 'border-primary-500', badge: 'badge-primary' },
-    personal: { icon: '👤', color: 'border-slate-400', badge: 'badge-neutral' },
-    other: { icon: '📋', color: 'border-slate-400', badge: 'badge-neutral' }
+    sick: { icon: HeartPulse, color: 'border-danger-500', badge: 'badge-danger', bg: 'bg-danger-50 text-danger-600' },
+    casual: { icon: Palmtree, color: 'border-info-500', badge: 'badge-info', bg: 'bg-info-50 text-info-600' },
+    hackathon: { icon: Trophy, color: 'border-primary-500', badge: 'badge-primary', bg: 'bg-primary-50 text-primary-600' },
+    personal: { icon: User, color: 'border-slate-400', badge: 'badge-neutral', bg: 'bg-slate-100 text-slate-600' },
+    other: { icon: FileText, color: 'border-slate-400', badge: 'badge-neutral', bg: 'bg-slate-100 text-slate-600' }
 };
 
 const statusConfig = {
-    planned: { badge: 'badge-info', icon: '📅' },
-    approved: { badge: 'badge-success', icon: '✅' },
-    rejected: { badge: 'badge-danger', icon: '❌' },
-    completed: { badge: 'badge-neutral', icon: '✔️' }
+    planned: { badge: 'badge-info', icon: Clock },
+    approved: { badge: 'badge-success', icon: CheckCircle },
+    rejected: { badge: 'badge-danger', icon: XCircle },
+    completed: { badge: 'badge-neutral', icon: Check }
 };
 
 export default function Leaves() {
@@ -56,8 +60,8 @@ export default function Leaves() {
         return (
             <div className="space-y-6">
                 <div className="skeleton-title w-32"></div>
-                <div className="grid grid-cols-3 gap-4">
-                    {[1, 2, 3].map(i => <div key={i} className="skeleton h-24 rounded-2xl"></div>)}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {[1, 2, 3, 4].map(i => <div key={i} className="skeleton h-24 rounded-2xl"></div>)}
                 </div>
                 <div className="grid gap-4">
                     {[1, 2, 3].map(i => <div key={i} className="skeleton-card"></div>)}
@@ -71,29 +75,62 @@ export default function Leaves() {
             {/* Page Header */}
             <div className="page-header">
                 <div>
-                    <h1 className="section-title">Leaves</h1>
+                    <h1 className="section-title flex items-center gap-2">
+                        <Calendar className="w-7 h-7 text-primary-500" />
+                        Leaves
+                    </h1>
                     <p className="section-subtitle">Track your leave history and upcoming time off</p>
                 </div>
                 <Link to="/leaves/new" className="btn btn-primary">
-                    <span>+</span> Add Leave
+                    <Plus className="w-4 h-4" /> Add Leave
                 </Link>
             </div>
 
             {/* Stats */}
             {stats && (
-                <div className="card bg-gradient-to-r from-info-600 to-info-500 text-white border-0">
-                    <div className="grid grid-cols-3 gap-6">
-                        <div className="text-center">
-                            <p className="text-4xl font-bold">{stats.thisMonth}</p>
-                            <p className="text-sm text-info-100 mt-1">This Month</p>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="stat-card border-info-500">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-xl bg-info-50">
+                                <Calendar className="w-5 h-5 text-info-600" />
+                            </div>
+                            <div>
+                                <p className="stat-value text-info-600">{stats.thisMonth || 0}</p>
+                                <p className="stat-label">This Month</p>
+                            </div>
                         </div>
-                        <div className="text-center border-x border-white/20">
-                            <p className="text-4xl font-bold">{stats.thisYear}</p>
-                            <p className="text-sm text-info-100 mt-1">This Year</p>
+                    </div>
+                    <div className="stat-card border-primary-500">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-xl bg-primary-50">
+                                <Calendar className="w-5 h-5 text-primary-600" />
+                            </div>
+                            <div>
+                                <p className="stat-value text-primary-600">{stats.thisYear || 0}</p>
+                                <p className="stat-label">This Year</p>
+                            </div>
                         </div>
-                        <div className="text-center">
-                            <p className="text-4xl font-bold">{Object.keys(stats.breakdown || {}).length}</p>
-                            <p className="text-sm text-info-100 mt-1">Types Used</p>
+                    </div>
+                    <div className="stat-card border-success-500">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-xl bg-success-50">
+                                <CheckCircle className="w-5 h-5 text-success-600" />
+                            </div>
+                            <div>
+                                <p className="stat-value text-success-600">{stats.breakdown?.approved || 0}</p>
+                                <p className="stat-label">Approved</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="stat-card border-warning-500">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-xl bg-warning-50">
+                                <Clock className="w-5 h-5 text-warning-600" />
+                            </div>
+                            <div>
+                                <p className="stat-value text-warning-600">{stats.breakdown?.planned || 0}</p>
+                                <p className="stat-label">Planned</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -102,7 +139,7 @@ export default function Leaves() {
             {leaves.length === 0 ? (
                 <div className="card">
                     <div className="empty-state">
-                        <span className="text-6xl mb-4 block">📅</span>
+                        <Calendar className="w-16 h-16 text-slate-300 mx-auto mb-4" />
                         <p className="empty-state-title">No leaves recorded</p>
                         <p className="empty-state-text">Start tracking your time off by adding your first leave.</p>
                         <Link to="/leaves/new" className="btn btn-primary">Add Leave</Link>
@@ -113,28 +150,34 @@ export default function Leaves() {
                     {leaves.map((l) => {
                         const type = typeConfig[l.type] || typeConfig.other;
                         const status = statusConfig[l.status] || statusConfig.planned;
+                        const TypeIcon = type.icon;
+                        const StatusIcon = status.icon;
                         const days = differenceInDays(new Date(l.endDate), new Date(l.startDate)) + 1;
 
                         return (
                             <div key={l._id} className={`card card-hover card-bordered ${type.color}`}>
                                 <div className="flex items-start justify-between">
                                     <div className="flex gap-4">
-                                        <span className="text-3xl">{type.icon}</span>
+                                        <div className={`p-3 rounded-xl ${type.bg}`}>
+                                            <TypeIcon className="w-6 h-6" />
+                                        </div>
                                         <div>
                                             <div className="flex items-center gap-2 mb-1">
                                                 <span className={`badge ${type.badge} capitalize`}>{l.type}</span>
                                                 {l.isAutoGenerated && (
-                                                    <span className="badge badge-info">🔗 Auto</span>
+                                                    <span className="badge badge-info flex items-center gap-1">
+                                                        <Link2 className="w-3 h-3" /> Auto
+                                                    </span>
                                                 )}
-                                                <span className={`badge ${status.badge}`}>
-                                                    {status.icon} {l.status}
+                                                <span className={`badge ${status.badge} flex items-center gap-1`}>
+                                                    <StatusIcon className="w-3 h-3" /> {l.status}
                                                 </span>
                                             </div>
-                                            <p className="text-slate-500 flex items-center gap-2 mt-2">
-                                                <span>📅</span>
-                                                {format(new Date(l.startDate), 'MMM dd')} - {format(new Date(l.endDate), 'MMM dd, yyyy')}
+                                            <div className="flex items-center gap-2 mt-2 text-slate-500">
+                                                <Calendar className="w-4 h-4" />
+                                                <span>{format(new Date(l.startDate), 'MMM dd')} - {format(new Date(l.endDate), 'MMM dd, yyyy')}</span>
                                                 <span className="text-slate-400">• {days} day{days > 1 ? 's' : ''}</span>
-                                            </p>
+                                            </div>
                                             {l.reason && (
                                                 <p className="text-sm text-slate-400 mt-2 italic">"{l.reason}"</p>
                                             )}
@@ -142,11 +185,11 @@ export default function Leaves() {
                                     </div>
                                     <div className="flex gap-2">
                                         <Link to={`/leaves/${l._id}`} className="btn btn-secondary btn-sm">
-                                            ✏️ Edit
+                                            <Pencil className="w-3 h-3" /> Edit
                                         </Link>
                                         {!l.isAutoGenerated && (
                                             <button onClick={() => handleDelete(l._id, l.isAutoGenerated)} className="btn btn-danger btn-sm">
-                                                🗑️
+                                                <Trash2 className="w-3 h-3" />
                                             </button>
                                         )}
                                     </div>

@@ -1,19 +1,20 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { hackathonService } from '../services/dataServices';
-import { format } from 'date-fns';
+import { format, differenceInDays } from 'date-fns';
 import toast from 'react-hot-toast';
+import { Trophy, Eye, FileEdit, Send, Star, Flame, CheckCircle, XCircle, LogOut, Plus, Calendar, Users, ExternalLink, Trash2, Pencil } from 'lucide-react';
 
 const statusConfig = {
-    interested: { badge: 'badge-neutral', icon: '👀' },
-    registered: { badge: 'badge-info', icon: '📝' },
-    submitted: { badge: 'badge-primary', icon: '📤' },
-    shortlisted: { badge: 'badge-warning', icon: '⭐' },
-    finalist: { badge: 'badge-primary', icon: '🔥' },
-    winner: { badge: 'badge-success', icon: '🏆' },
-    participant: { badge: 'badge-info', icon: '✅' },
-    rejected: { badge: 'badge-danger', icon: '❌' },
-    withdrawn: { badge: 'badge-neutral', icon: '↩️' }
+    interested: { badge: 'badge-neutral', icon: Eye, color: 'text-slate-500' },
+    registered: { badge: 'badge-info', icon: FileEdit, color: 'text-info-500' },
+    submitted: { badge: 'badge-primary', icon: Send, color: 'text-primary-500' },
+    shortlisted: { badge: 'badge-warning', icon: Star, color: 'text-warning-500' },
+    finalist: { badge: 'badge-primary', icon: Flame, color: 'text-primary-500' },
+    winner: { badge: 'badge-success', icon: Trophy, color: 'text-success-500' },
+    participant: { badge: 'badge-info', icon: CheckCircle, color: 'text-info-500' },
+    rejected: { badge: 'badge-danger', icon: XCircle, color: 'text-danger-500' },
+    withdrawn: { badge: 'badge-neutral', icon: LogOut, color: 'text-slate-500' }
 };
 
 export default function Hackathons() {
@@ -35,7 +36,9 @@ export default function Hackathons() {
         }
     };
 
-    const handleDelete = async (id) => {
+    const handleDelete = async (id, e) => {
+        e.preventDefault();
+        e.stopPropagation();
         if (!confirm('Delete this hackathon?')) return;
         try {
             await hackathonService.delete(id);
@@ -50,7 +53,7 @@ export default function Hackathons() {
         return (
             <div className="space-y-6">
                 <div className="skeleton-title w-48"></div>
-                <div className="grid gap-4">
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {[1, 2, 3].map(i => <div key={i} className="skeleton-card"></div>)}
                 </div>
             </div>
@@ -62,78 +65,112 @@ export default function Hackathons() {
             {/* Page Header */}
             <div className="page-header">
                 <div>
-                    <h1 className="section-title">Hackathons</h1>
+                    <h1 className="section-title flex items-center gap-2">
+                        <Trophy className="w-7 h-7 text-primary-500" />
+                        Hackathons
+                    </h1>
                     <p className="section-subtitle">Track your hackathon journey and achievements</p>
                 </div>
                 <Link to="/hackathons/new" className="btn btn-primary">
-                    <span>+</span> Add Hackathon
+                    <Plus className="w-4 h-4" /> Add Hackathon
                 </Link>
             </div>
 
             {hackathons.length === 0 ? (
                 <div className="card">
                     <div className="empty-state">
-                        <span className="text-6xl mb-4 block">🏆</span>
+                        <Trophy className="w-16 h-16 text-slate-300 mx-auto mb-4" />
                         <p className="empty-state-title">No hackathons yet</p>
                         <p className="empty-state-text">Start tracking your hackathon journey by adding your first entry.</p>
                         <Link to="/hackathons/new" className="btn btn-primary">Add your first hackathon</Link>
                     </div>
                 </div>
             ) : (
-                <div className="grid gap-4">
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {hackathons.map((h) => {
                         const config = statusConfig[h.status] || statusConfig.interested;
+                        const StatusIcon = config.icon;
+                        const daysUntil = differenceInDays(new Date(h.startDate), new Date());
+                        const isUpcoming = daysUntil > 0;
+                        const isOngoing = daysUntil <= 0 && differenceInDays(new Date(h.endDate), new Date()) >= 0;
+
                         return (
-                            <div key={h._id} className="card card-hover group">
-                                <div className="flex items-start justify-between">
-                                    <div className="flex-1">
-                                        <div className="flex items-center gap-3 mb-2">
-                                            <span className="text-2xl">{config.icon}</span>
-                                            <div>
-                                                <h3 className="font-semibold text-lg text-slate-800 group-hover:text-primary-600 transition-colors">
-                                                    {h.name}
-                                                </h3>
-                                                <p className="text-slate-500 text-sm">{h.organizer}</p>
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-wrap items-center gap-3 mt-3">
-                                            <span className={`badge ${config.badge} capitalize`}>
-                                                {h.status}
-                                            </span>
-                                            <span className="text-sm text-slate-400 flex items-center gap-1">
-                                                📅 {format(new Date(h.startDate), 'MMM dd')} - {format(new Date(h.endDate), 'MMM dd, yyyy')}
-                                            </span>
-                                            {h.teamName && (
-                                                <span className="text-sm text-slate-400 flex items-center gap-1">
-                                                    👥 {h.teamName}
-                                                </span>
-                                            )}
-                                        </div>
+                            <Link
+                                key={h._id}
+                                to={`/hackathons/${h._id}/view`}
+                                className="card card-hover group flex flex-col"
+                            >
+                                {/* Header */}
+                                <div className="flex items-start justify-between mb-3">
+                                    <div className={`p-2 rounded-xl bg-slate-100 ${config.color}`}>
+                                        <StatusIcon className="w-5 h-5" />
                                     </div>
-                                    <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <Link to={`/hackathons/${h._id}`} className="btn btn-secondary btn-sm">
-                                            ✏️ Edit
-                                        </Link>
-                                        <button onClick={() => handleDelete(h._id)} className="btn btn-danger btn-sm">
-                                            🗑️
-                                        </button>
-                                    </div>
+                                    <span className={`badge ${config.badge} capitalize`}>
+                                        {h.status}
+                                    </span>
                                 </div>
 
-                                {/* Key Dates Preview */}
-                                {h.keyDates && h.keyDates.length > 0 && (
-                                    <div className="mt-4 pt-4 border-t border-slate-100">
-                                        <p className="text-xs font-medium text-slate-500 mb-2">📌 Upcoming Dates</p>
-                                        <div className="flex flex-wrap gap-2">
-                                            {h.keyDates.slice(0, 3).map((date, i) => (
-                                                <span key={i} className="text-xs px-2 py-1 bg-slate-50 rounded-md text-slate-600">
-                                                    {date.title}: {format(new Date(date.date), 'MMM dd')}
-                                                </span>
-                                            ))}
+                                {/* Content */}
+                                <h3 className="font-semibold text-lg text-slate-800 group-hover:text-primary-600 transition-colors mb-1">
+                                    {h.name}
+                                </h3>
+                                {h.organizer && (
+                                    <p className="text-slate-500 text-sm mb-3">{h.organizer}</p>
+                                )}
+
+                                {/* Meta Info */}
+                                <div className="flex-1 space-y-2 text-sm text-slate-500">
+                                    <div className="flex items-center gap-2">
+                                        <Calendar className="w-4 h-4" />
+                                        <span>{format(new Date(h.startDate), 'MMM dd')} - {format(new Date(h.endDate), 'MMM dd, yyyy')}</span>
+                                    </div>
+                                    {h.teamName && (
+                                        <div className="flex items-center gap-2">
+                                            <Users className="w-4 h-4" />
+                                            <span>{h.teamName}</span>
                                         </div>
+                                    )}
+                                    {h.prizePool && (
+                                        <div className="flex items-center gap-2">
+                                            <Trophy className="w-4 h-4" />
+                                            <span>{h.prizePool}</span>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Status Badge */}
+                                {isUpcoming && (
+                                    <div className="mt-3 pt-3 border-t border-slate-100">
+                                        <span className="text-xs font-medium text-info-600 bg-info-50 px-2 py-1 rounded-md">
+                                            Starts in {daysUntil} days
+                                        </span>
                                     </div>
                                 )}
-                            </div>
+                                {isOngoing && (
+                                    <div className="mt-3 pt-3 border-t border-slate-100">
+                                        <span className="text-xs font-medium text-success-600 bg-success-50 px-2 py-1 rounded-md">
+                                            Ongoing
+                                        </span>
+                                    </div>
+                                )}
+
+                                {/* Actions */}
+                                <div className="flex gap-2 mt-4 pt-3 border-t border-slate-100">
+                                    <Link
+                                        to={`/hackathons/${h._id}`}
+                                        className="btn btn-secondary btn-sm flex-1"
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        <Pencil className="w-3 h-3" /> Edit
+                                    </Link>
+                                    <button
+                                        onClick={(e) => handleDelete(h._id, e)}
+                                        className="btn btn-danger btn-sm"
+                                    >
+                                        <Trash2 className="w-3 h-3" />
+                                    </button>
+                                </div>
+                            </Link>
                         );
                     })}
                 </div>
