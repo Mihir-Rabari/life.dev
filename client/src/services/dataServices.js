@@ -60,3 +60,11 @@ export const focusService = {
     create: (data) => api.post('/focus', data),
     delete: (id) => api.delete(`/focus/${id}`)
 };
+
+export const sleepService = {
+    getAll: () => api.get('/sleep'),
+    getAnalytics: () => api.get('/sleep/analytics'),
+    create: (data) => api.post('/sleep', data),
+    update: (id, data) => api.put(`/sleep/${id}`, data),
+    delete: (id) => api.delete(`/sleep/${id}`)
+};

@@ -3,7 +3,11 @@ import { Link } from 'react-router-dom';
 import { hackathonService } from '../services/dataServices';
 import { format, differenceInDays } from 'date-fns';
 import toast from 'react-hot-toast';
-import { Trophy, Eye, FileEdit, Send, Star, Flame, CheckCircle, XCircle, LogOut, Plus, Calendar, Users, ExternalLink, Trash2, Pencil } from 'lucide-react';
+import {
+    Trophy, Eye, FileEdit, Send, Star, Flame, CheckCircle, XCircle,
+    LogOut, Plus, Calendar, Users, Trash2, Pencil, Search, Filter,
+    CheckSquare, Square
+} from 'lucide-react';
 
 const statusConfig = {
     interested: { badge: 'badge-neutral', icon: Eye, color: 'text-slate-500' },
@@ -20,6 +24,10 @@ const statusConfig = {
 export default function Hackathons() {
     const [hackathons, setHackathons] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all');
+    const [selectedIds, setSelectedIds] = useState([]);
+    const [showFilters, setShowFilters] = useState(false);
 
     useEffect(() => {
         fetchHackathons();
@@ -43,11 +51,50 @@ export default function Hackathons() {
         try {
             await hackathonService.delete(id);
             toast.success('Hackathon deleted');
+            setSelectedIds(prev => prev.filter(i => i !== id));
             fetchHackathons();
         } catch (error) {
             toast.error('Failed to delete');
         }
     };
+
+    const handleBulkDelete = async () => {
+        if (selectedIds.length === 0) return;
+        if (!confirm(`Delete ${selectedIds.length} hackathons?`)) return;
+        try {
+            await Promise.all(selectedIds.map(id => hackathonService.delete(id)));
+            toast.success(`Deleted ${selectedIds.length} hackathons`);
+            setSelectedIds([]);
+            fetchHackathons();
+        } catch (error) {
+            toast.error('Failed to delete some hackathons');
+        }
+    };
+
+    const toggleSelect = (id, e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setSelectedIds(prev =>
+            prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
+        );
+    };
+
+    const selectAll = () => {
+        if (selectedIds.length === filteredHackathons.length) {
+            setSelectedIds([]);
+        } else {
+            setSelectedIds(filteredHackathons.map(h => h._id));
+        }
+    };
+
+    // Filter hackathons
+    const filteredHackathons = hackathons.filter(h => {
+        const matchesSearch = h.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            h.organizer?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            h.teamName?.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesStatus = statusFilter === 'all' || h.status === statusFilter;
+        return matchesSearch && matchesStatus;
+    });
 
     if (loading) {
         return (
@@ -61,7 +108,7 @@ export default function Hackathons() {
     }
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-6">
             {/* Page Header */}
             <div className="page-header">
                 <div>
@@ -76,34 +123,123 @@ export default function Hackathons() {
                 </Link>
             </div>
 
-            {hackathons.length === 0 ? (
+            {/* Search & Filters */}
+            <div className="card">
+                <div className="flex flex-col md:flex-row gap-4">
+                    {/* Search */}
+                    <div className="flex-1 relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <input
+                            type="text"
+                            placeholder="Search hackathons..."
+                            className="input pl-10 w-full"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                    </div>
+
+                    {/* Status Filter */}
+                    <div className="flex items-center gap-2">
+                        <Filter className="w-4 h-4 text-slate-400" />
+                        <select
+                            className="input"
+                            value={statusFilter}
+                            onChange={(e) => setStatusFilter(e.target.value)}
+                        >
+                            <option value="all">All Status</option>
+                            {Object.keys(statusConfig).map(status => (
+                                <option key={status} value={status} className="capitalize">
+                                    {status}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Bulk Actions */}
+                    {hackathons.length > 0 && (
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={selectAll}
+                                className="btn btn-secondary btn-sm"
+                            >
+                                {selectedIds.length === filteredHackathons.length ? (
+                                    <><CheckSquare className="w-4 h-4" /> Deselect</>
+                                ) : (
+                                    <><Square className="w-4 h-4" /> Select All</>
+                                )}
+                            </button>
+                            {selectedIds.length > 0 && (
+                                <button
+                                    onClick={handleBulkDelete}
+                                    className="btn btn-danger btn-sm"
+                                >
+                                    <Trash2 className="w-4 h-4" /> Delete ({selectedIds.length})
+                                </button>
+                            )}
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* Results Count */}
+            {searchQuery || statusFilter !== 'all' ? (
+                <p className="text-sm text-slate-500">
+                    Showing {filteredHackathons.length} of {hackathons.length} hackathons
+                </p>
+            ) : null}
+
+            {filteredHackathons.length === 0 ? (
                 <div className="card">
                     <div className="empty-state">
                         <Trophy className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                        <p className="empty-state-title">No hackathons yet</p>
-                        <p className="empty-state-text">Start tracking your hackathon journey by adding your first entry.</p>
-                        <Link to="/hackathons/new" className="btn btn-primary">Add your first hackathon</Link>
+                        <p className="empty-state-title">
+                            {hackathons.length === 0 ? 'No hackathons yet' : 'No matching hackathons'}
+                        </p>
+                        <p className="empty-state-text">
+                            {hackathons.length === 0
+                                ? 'Start tracking your hackathon journey by adding your first entry.'
+                                : 'Try adjusting your search or filters.'}
+                        </p>
+                        {hackathons.length === 0 && (
+                            <Link to="/hackathons/new" className="btn btn-primary">Add your first hackathon</Link>
+                        )}
                     </div>
                 </div>
             ) : (
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {hackathons.map((h) => {
+                    {filteredHackathons.map((h) => {
                         const config = statusConfig[h.status] || statusConfig.interested;
                         const StatusIcon = config.icon;
                         const daysUntil = differenceInDays(new Date(h.startDate), new Date());
                         const isUpcoming = daysUntil > 0;
                         const isOngoing = daysUntil <= 0 && differenceInDays(new Date(h.endDate), new Date()) >= 0;
+                        const isSelected = selectedIds.includes(h._id);
 
                         return (
                             <Link
                                 key={h._id}
                                 to={`/hackathons/${h._id}/view`}
-                                className="card card-hover group flex flex-col"
+                                className={`card card-hover group flex flex-col ${isSelected ? 'ring-2 ring-primary-500' : ''}`}
                             >
                                 {/* Header */}
                                 <div className="flex items-start justify-between mb-3">
-                                    <div className={`p-2 rounded-xl bg-slate-100 ${config.color}`}>
-                                        <StatusIcon className="w-5 h-5" />
+                                    <div className="flex items-center gap-3">
+                                        <button
+                                            onClick={(e) => toggleSelect(h._id, e)}
+                                            className={`p-1 rounded transition-colors ${isSelected
+                                                    ? 'text-primary-500'
+                                                    : 'text-slate-300 hover:text-slate-500'
+                                                }`}
+                                        >
+                                            {isSelected ? (
+                                                <CheckSquare className="w-5 h-5" />
+                                            ) : (
+                                                <Square className="w-5 h-5" />
+                                            )}
+                                        </button>
+                                        <div className={`p-2 rounded-xl bg-slate-100 ${config.color}`}>
+                                            <StatusIcon className="w-5 h-5" />
+                                        </div>
                                     </div>
                                     <span className={`badge ${config.badge} capitalize`}>
                                         {h.status}

@@ -3,7 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
     LayoutDashboard, Trophy, Calendar, GraduationCap, CheckSquare,
-    Wallet, Clock, Target, LogOut, Menu, X
+    Wallet, Moon, Target, LogOut, Menu, X
 } from 'lucide-react';
 
 const navItems = [
@@ -13,7 +13,7 @@ const navItems = [
     { path: '/college', label: 'College', Icon: GraduationCap },
     { path: '/todos', label: 'Todos', Icon: CheckSquare },
     { path: '/expenses', label: 'Expenses', Icon: Wallet },
-    { path: '/hourlogs', label: 'Hours', Icon: Clock },
+    { path: '/sleep', label: 'Sleep', Icon: Moon },
     { path: '/focus', label: 'Focus', Icon: Target },
 ];
 

@@ -2,17 +2,22 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { hackathonService } from '../services/dataServices';
 import toast from 'react-hot-toast';
+import {
+    ArrowLeft, Trophy, Eye, FileEdit, Send, Star, Flame,
+    CheckCircle, XCircle, LogOut, Calendar, Link2, FileText,
+    Users, Award, Save, Loader2, Info
+} from 'lucide-react';
 
 const statusConfig = {
-    interested: { icon: '👀', color: 'bg-slate-100 border-slate-300 text-slate-700' },
-    registered: { icon: '✅', color: 'bg-success-50 border-success-300 text-success-700' },
-    submitted: { icon: '📤', color: 'bg-info-50 border-info-300 text-info-700' },
-    shortlisted: { icon: '⭐', color: 'bg-warning-50 border-warning-300 text-warning-700' },
-    finalist: { icon: '🏅', color: 'bg-primary-50 border-primary-300 text-primary-700' },
-    winner: { icon: '🏆', color: 'bg-success-50 border-success-300 text-success-700' },
-    participant: { icon: '🎖️', color: 'bg-info-50 border-info-300 text-info-700' },
-    rejected: { icon: '❌', color: 'bg-danger-50 border-danger-300 text-danger-700' },
-    withdrawn: { icon: '🚪', color: 'bg-slate-100 border-slate-300 text-slate-700' }
+    interested: { icon: Eye, color: 'bg-slate-100 border-slate-300 text-slate-700' },
+    registered: { icon: FileEdit, color: 'bg-info-50 border-info-300 text-info-700' },
+    submitted: { icon: Send, color: 'bg-primary-50 border-primary-300 text-primary-700' },
+    shortlisted: { icon: Star, color: 'bg-warning-50 border-warning-300 text-warning-700' },
+    finalist: { icon: Flame, color: 'bg-primary-50 border-primary-300 text-primary-700' },
+    winner: { icon: Trophy, color: 'bg-success-50 border-success-300 text-success-700' },
+    participant: { icon: CheckCircle, color: 'bg-info-50 border-info-300 text-info-700' },
+    rejected: { icon: XCircle, color: 'bg-danger-50 border-danger-300 text-danger-700' },
+    withdrawn: { icon: LogOut, color: 'bg-slate-100 border-slate-300 text-slate-700' }
 };
 
 export default function HackathonForm() {
@@ -28,6 +33,7 @@ export default function HackathonForm() {
         endDate: '',
         status: 'interested',
         prizePool: '',
+        teamName: '',
         url: '',
         notes: ''
     });
@@ -48,6 +54,7 @@ export default function HackathonForm() {
                 endDate: h.endDate?.split('T')[0] || '',
                 status: h.status,
                 prizePool: h.prizePool || '',
+                teamName: h.teamName || '',
                 url: h.url || '',
                 notes: h.notes || ''
             });
@@ -84,69 +91,77 @@ export default function HackathonForm() {
         <div className="max-w-2xl mx-auto space-y-6">
             {/* Back Button */}
             <button onClick={() => navigate('/hackathons')} className="flex items-center gap-2 text-slate-500 hover:text-primary-500 transition-colors font-medium">
-                <span>←</span> Back to Hackathons
+                <ArrowLeft className="w-4 h-4" /> Back to Hackathons
             </button>
 
             {/* Header */}
-            <div className="text-center">
-                <span className="text-5xl mb-4 block">🏆</span>
-                <h1 className="text-2xl font-bold text-slate-800">{isEdit ? 'Edit' : 'Add New'} Hackathon</h1>
-                <p className="text-slate-500 mt-1">{isEdit ? 'Update hackathon details' : 'Track a new hackathon opportunity'}</p>
+            <div className="card bg-gradient-to-r from-primary-600 to-primary-500 text-white border-0">
+                <div className="flex items-center gap-4">
+                    <div className="p-3 bg-white/20 rounded-xl">
+                        <Trophy className="w-8 h-8" />
+                    </div>
+                    <div>
+                        <h1 className="text-2xl font-bold">{isEdit ? 'Edit' : 'Add New'} Hackathon</h1>
+                        <p className="text-white/80">{isEdit ? 'Update hackathon details' : 'Track a new hackathon opportunity'}</p>
+                    </div>
+                </div>
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="card space-y-6">
-                {/* Basic Info */}
-                <div className="space-y-4">
-                    <h3 className="font-semibold text-slate-700 flex items-center gap-2">
-                        <span>📋</span> Basic Information
+            <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Basic Info Card */}
+                <div className="card">
+                    <h3 className="font-semibold text-slate-700 flex items-center gap-2 mb-4">
+                        <Info className="w-5 h-5 text-primary-500" /> Basic Information
                     </h3>
-                    <div>
-                        <label className="label">Hackathon Name *</label>
-                        <input className="input" placeholder="e.g., HackMIT 2026" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-4">
                         <div>
-                            <label className="label">Organizer</label>
-                            <input className="input" placeholder="e.g., MIT" value={formData.organizer} onChange={(e) => setFormData({ ...formData, organizer: e.target.value })} />
+                            <label className="label">Hackathon Name *</label>
+                            <input className="input" placeholder="e.g., HackMIT 2026" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="label">Organizer</label>
+                                <input className="input" placeholder="e.g., MIT" value={formData.organizer} onChange={(e) => setFormData({ ...formData, organizer: e.target.value })} />
+                            </div>
+                            <div>
+                                <label className="label">Prize Pool</label>
+                                <input className="input" placeholder="e.g., $10,000" value={formData.prizePool} onChange={(e) => setFormData({ ...formData, prizePool: e.target.value })} />
+                            </div>
                         </div>
                         <div>
-                            <label className="label">Prize Pool</label>
-                            <input className="input" placeholder="e.g., $10,000" value={formData.prizePool} onChange={(e) => setFormData({ ...formData, prizePool: e.target.value })} />
+                            <label className="label">Team Name</label>
+                            <input className="input" placeholder="e.g., Code Warriors" value={formData.teamName} onChange={(e) => setFormData({ ...formData, teamName: e.target.value })} />
                         </div>
                     </div>
                 </div>
 
-                <div className="divider"></div>
-
-                {/* Status */}
-                <div className="space-y-4">
-                    <h3 className="font-semibold text-slate-700 flex items-center gap-2">
-                        <span>🎯</span> Status
+                {/* Status Card */}
+                <div className="card">
+                    <h3 className="font-semibold text-slate-700 flex items-center gap-2 mb-4">
+                        <Award className="w-5 h-5 text-primary-500" /> Status
                     </h3>
                     <div className="grid grid-cols-3 gap-2">
-                        {Object.entries(statusConfig).map(([key, { icon, color }]) => (
+                        {Object.entries(statusConfig).map(([key, { icon: Icon, color }]) => (
                             <button
                                 key={key}
                                 type="button"
                                 onClick={() => setFormData({ ...formData, status: key })}
-                                className={`py-2 px-3 rounded-xl border-2 font-medium text-sm capitalize transition-all ${formData.status === key
-                                        ? color + ' ring-2 ring-offset-1 ring-primary-300'
-                                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                                className={`py-3 px-3 rounded-xl border-2 font-medium text-sm capitalize transition-all flex items-center justify-center gap-2 ${formData.status === key
+                                    ? color + ' ring-2 ring-offset-1 ring-primary-300'
+                                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                                     }`}
                             >
-                                <span className="mr-1">{icon}</span> {key}
+                                <Icon className="w-4 h-4" /> {key}
                             </button>
                         ))}
                     </div>
                 </div>
 
-                <div className="divider"></div>
-
-                {/* Dates */}
-                <div className="space-y-4">
-                    <h3 className="font-semibold text-slate-700 flex items-center gap-2">
-                        <span>📅</span> Dates
+                {/* Dates Card */}
+                <div className="card">
+                    <h3 className="font-semibold text-slate-700 flex items-center gap-2 mb-4">
+                        <Calendar className="w-5 h-5 text-primary-500" /> Dates
                     </h3>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
@@ -160,40 +175,44 @@ export default function HackathonForm() {
                     </div>
                 </div>
 
-                <div className="divider"></div>
-
-                {/* Details */}
-                <div className="space-y-4">
-                    <h3 className="font-semibold text-slate-700 flex items-center gap-2">
-                        <span>📝</span> Details
+                {/* Details Card */}
+                <div className="card">
+                    <h3 className="font-semibold text-slate-700 flex items-center gap-2 mb-4">
+                        <FileText className="w-5 h-5 text-primary-500" /> Details
                     </h3>
-                    <div>
-                        <label className="label">Theme / Problem Statement</label>
-                        <textarea className="input" rows={2} placeholder="What's the hackathon about?" value={formData.theme} onChange={(e) => setFormData({ ...formData, theme: e.target.value })} />
-                    </div>
-                    <div>
-                        <label className="label">URL</label>
-                        <input type="url" className="input" placeholder="https://hackathon.example.com" value={formData.url} onChange={(e) => setFormData({ ...formData, url: e.target.value })} />
-                    </div>
-                    <div>
-                        <label className="label">Notes</label>
-                        <textarea className="input" rows={3} placeholder="Any additional notes, team members, ideas..." value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} />
+                    <div className="space-y-4">
+                        <div>
+                            <label className="label">Theme / Problem Statement</label>
+                            <textarea className="input" rows={2} placeholder="What's the hackathon about?" value={formData.theme} onChange={(e) => setFormData({ ...formData, theme: e.target.value })} />
+                        </div>
+                        <div>
+                            <label className="label">Website URL</label>
+                            <div className="relative">
+                                <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                <input type="url" className="input pl-10" placeholder="https://hackathon.example.com" value={formData.url} onChange={(e) => setFormData({ ...formData, url: e.target.value })} />
+                            </div>
+                        </div>
+                        <div>
+                            <label className="label">Notes</label>
+                            <textarea className="input" rows={3} placeholder="Any additional notes, team members, ideas..." value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} />
+                        </div>
                     </div>
                 </div>
 
                 {/* Actions */}
-                <div className="flex gap-3 justify-end pt-4 border-t border-slate-100">
+                <div className="flex gap-3 justify-end">
                     <button type="button" onClick={() => navigate('/hackathons')} className="btn btn-secondary">
                         Cancel
                     </button>
                     <button type="submit" className="btn btn-primary" disabled={loading}>
                         {loading ? (
                             <span className="flex items-center gap-2">
-                                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                                Saving...
+                                <Loader2 className="w-4 h-4 animate-spin" /> Saving...
                             </span>
                         ) : (
-                            isEdit ? 'Update Hackathon' : 'Create Hackathon'
+                            <span className="flex items-center gap-2">
+                                <Save className="w-4 h-4" /> {isEdit ? 'Update' : 'Create'} Hackathon
+                            </span>
                         )}
                     </button>
                 </div>

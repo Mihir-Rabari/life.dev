@@ -3,20 +3,25 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { leaveService } from '../services/dataServices';
 import toast from 'react-hot-toast';
 import { differenceInDays } from 'date-fns';
+import {
+    ArrowLeft, Calendar, HeartPulse, Palmtree, Trophy, User,
+    FileText, Clock, CheckCircle, XCircle, Check, Link2, AlertTriangle,
+    Save, Loader2
+} from 'lucide-react';
 
 const typeConfig = {
-    sick: { icon: '🤒', color: 'bg-danger-50 border-danger-300 text-danger-700' },
-    casual: { icon: '🏖️', color: 'bg-info-50 border-info-300 text-info-700' },
-    hackathon: { icon: '🏆', color: 'bg-primary-50 border-primary-300 text-primary-700' },
-    personal: { icon: '👤', color: 'bg-slate-100 border-slate-300 text-slate-700' },
-    other: { icon: '📋', color: 'bg-slate-100 border-slate-300 text-slate-700' }
+    sick: { icon: HeartPulse, color: 'bg-danger-50 border-danger-300 text-danger-700' },
+    casual: { icon: Palmtree, color: 'bg-info-50 border-info-300 text-info-700' },
+    hackathon: { icon: Trophy, color: 'bg-primary-50 border-primary-300 text-primary-700' },
+    personal: { icon: User, color: 'bg-slate-100 border-slate-300 text-slate-700' },
+    other: { icon: FileText, color: 'bg-slate-100 border-slate-300 text-slate-700' }
 };
 
 const statusConfig = {
-    planned: { icon: '📅', color: 'bg-info-50 border-info-300 text-info-700' },
-    approved: { icon: '✅', color: 'bg-success-50 border-success-300 text-success-700' },
-    rejected: { icon: '❌', color: 'bg-danger-50 border-danger-300 text-danger-700' },
-    completed: { icon: '✔️', color: 'bg-slate-100 border-slate-300 text-slate-700' }
+    planned: { icon: Clock, color: 'bg-info-50 border-info-300 text-info-700' },
+    approved: { icon: CheckCircle, color: 'bg-success-50 border-success-300 text-success-700' },
+    rejected: { icon: XCircle, color: 'bg-danger-50 border-danger-300 text-danger-700' },
+    completed: { icon: Check, color: 'bg-slate-100 border-slate-300 text-slate-700' }
 };
 
 export default function LeaveForm() {
@@ -94,20 +99,32 @@ export default function LeaveForm() {
         <div className="max-w-xl mx-auto space-y-6">
             {/* Back Button */}
             <button onClick={() => navigate('/leaves')} className="flex items-center gap-2 text-slate-500 hover:text-primary-500 transition-colors font-medium">
-                <span>←</span> Back to Leaves
+                <ArrowLeft className="w-4 h-4" /> Back to Leaves
             </button>
 
             {/* Header */}
-            <div className="text-center">
-                <span className="text-5xl mb-4 block">📅</span>
-                <h1 className="text-2xl font-bold text-slate-800">{isEdit ? 'Edit' : 'Request'} Leave</h1>
-                <p className="text-slate-500 mt-1">{isEdit ? 'Update leave details' : 'Plan your time off'}</p>
+            <div className="card bg-gradient-to-r from-info-600 to-info-500 text-white border-0">
+                <div className="flex items-center gap-4">
+                    <div className="p-3 bg-white/20 rounded-xl">
+                        <Calendar className="w-8 h-8" />
+                    </div>
+                    <div>
+                        <h1 className="text-2xl font-bold">{isEdit ? 'Edit' : 'Request'} Leave</h1>
+                        <p className="text-white/80">{isEdit ? 'Update leave details' : 'Plan your time off'}</p>
+                    </div>
+                    {dayCount > 0 && (
+                        <div className="ml-auto text-right">
+                            <p className="text-3xl font-bold">{dayCount}</p>
+                            <p className="text-white/80 text-sm">day{dayCount > 1 ? 's' : ''}</p>
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* Auto-generated Warning */}
             {isAuto && (
                 <div className="bg-warning-50 border border-warning-200 rounded-xl p-4 flex items-start gap-3">
-                    <span className="text-xl">🔗</span>
+                    <Link2 className="w-5 h-5 text-warning-600 mt-0.5" />
                     <div>
                         <p className="font-medium text-warning-800">Auto-generated Leave</p>
                         <p className="text-warning-700 text-sm">This leave was created from a hackathon. You can only update the status.</p>
@@ -116,40 +133,35 @@ export default function LeaveForm() {
             )}
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="card space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Leave Type */}
-                <div className="space-y-4">
-                    <h3 className="font-semibold text-slate-700 flex items-center gap-2">
-                        <span>📋</span> Leave Type
+                <div className="card">
+                    <h3 className="font-semibold text-slate-700 flex items-center gap-2 mb-4">
+                        <FileText className="w-5 h-5 text-primary-500" /> Leave Type
                     </h3>
                     <div className="grid grid-cols-5 gap-2">
-                        {Object.entries(typeConfig).map(([key, { icon, color }]) => (
+                        {Object.entries(typeConfig).map(([key, { icon: Icon, color }]) => (
                             <button
                                 key={key}
                                 type="button"
                                 onClick={() => !isAuto && setFormData({ ...formData, type: key })}
                                 disabled={isAuto}
-                                className={`py-3 rounded-xl border-2 font-medium text-sm capitalize transition-all ${formData.type === key
-                                        ? color + ' ring-2 ring-offset-1 ring-primary-300'
-                                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                                className={`py-3 rounded-xl border-2 font-medium text-sm capitalize transition-all flex flex-col items-center gap-1 ${formData.type === key
+                                    ? color + ' ring-2 ring-offset-1 ring-primary-300'
+                                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                                     } ${isAuto ? 'opacity-50 cursor-not-allowed' : ''}`}
                             >
-                                <span className="text-xl block mb-1">{icon}</span>
+                                <Icon className="w-5 h-5" />
                                 <span className="text-xs">{key}</span>
                             </button>
                         ))}
                     </div>
                 </div>
 
-                <div className="divider"></div>
-
                 {/* Dates */}
-                <div className="space-y-4">
-                    <h3 className="font-semibold text-slate-700 flex items-center gap-2">
-                        <span>📆</span> Duration
-                        {dayCount > 0 && (
-                            <span className="badge badge-primary ml-auto">{dayCount} day{dayCount > 1 ? 's' : ''}</span>
-                        )}
+                <div className="card">
+                    <h3 className="font-semibold text-slate-700 flex items-center gap-2 mb-4">
+                        <Calendar className="w-5 h-5 text-primary-500" /> Duration
                     </h3>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
@@ -163,57 +175,58 @@ export default function LeaveForm() {
                     </div>
                 </div>
 
-                <div className="divider"></div>
-
                 {/* Status */}
-                <div className="space-y-4">
-                    <h3 className="font-semibold text-slate-700 flex items-center gap-2">
-                        <span>🎯</span> Status
+                <div className="card">
+                    <h3 className="font-semibold text-slate-700 flex items-center gap-2 mb-4">
+                        <CheckCircle className="w-5 h-5 text-primary-500" /> Status
                     </h3>
                     <div className="grid grid-cols-4 gap-2">
-                        {Object.entries(statusConfig).map(([key, { icon, color }]) => (
+                        {Object.entries(statusConfig).map(([key, { icon: Icon, color }]) => (
                             <button
                                 key={key}
                                 type="button"
                                 onClick={() => setFormData({ ...formData, status: key })}
-                                className={`py-3 rounded-xl border-2 font-medium text-sm capitalize transition-all ${formData.status === key
-                                        ? color + ' ring-2 ring-offset-1 ring-primary-300'
-                                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                                className={`py-3 rounded-xl border-2 font-medium text-sm capitalize transition-all flex flex-col items-center gap-1 ${formData.status === key
+                                    ? color + ' ring-2 ring-offset-1 ring-primary-300'
+                                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                                     }`}
                             >
-                                <span className="text-xl block mb-1">{icon}</span>
+                                <Icon className="w-5 h-5" />
                                 <span className="text-xs">{key}</span>
                             </button>
                         ))}
                     </div>
                 </div>
 
-                <div className="divider"></div>
-
                 {/* Reason */}
-                <div className="space-y-4">
-                    <h3 className="font-semibold text-slate-700 flex items-center gap-2">
-                        <span>📝</span> Details
+                <div className="card">
+                    <h3 className="font-semibold text-slate-700 flex items-center gap-2 mb-4">
+                        <FileText className="w-5 h-5 text-primary-500" /> Reason
                     </h3>
-                    <div>
-                        <label className="label">Reason</label>
-                        <textarea className="input" rows={3} placeholder="Why are you taking this leave?" value={formData.reason} onChange={(e) => setFormData({ ...formData, reason: e.target.value })} disabled={isAuto} />
-                    </div>
+                    <textarea
+                        className="input"
+                        rows={3}
+                        placeholder="Why are you taking this leave?"
+                        value={formData.reason}
+                        onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
+                        disabled={isAuto}
+                    />
                 </div>
 
                 {/* Actions */}
-                <div className="flex gap-3 justify-end pt-4 border-t border-slate-100">
+                <div className="flex gap-3 justify-end">
                     <button type="button" onClick={() => navigate('/leaves')} className="btn btn-secondary">
                         Cancel
                     </button>
                     <button type="submit" className="btn btn-primary" disabled={loading}>
                         {loading ? (
                             <span className="flex items-center gap-2">
-                                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                                Saving...
+                                <Loader2 className="w-4 h-4 animate-spin" /> Saving...
                             </span>
                         ) : (
-                            isEdit ? 'Update Leave' : 'Request Leave'
+                            <span className="flex items-center gap-2">
+                                <Save className="w-4 h-4" /> {isEdit ? 'Update' : 'Request'} Leave
+                            </span>
                         )}
                     </button>
                 </div>

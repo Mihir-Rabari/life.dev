@@ -17,7 +17,7 @@ import College from './pages/College';
 import SubjectDetail from './pages/SubjectDetail';
 import Todos from './pages/Todos';
 import Expenses from './pages/Expenses';
-import HourLogs from './pages/HourLogs';
+import SleepTracker from './pages/SleepTracker';
 import Focus from './pages/Focus';
 
 import './index.css';
@@ -46,7 +46,7 @@ export default function App() {
               <Route path="/college/subjects/:id" element={<SubjectDetail />} />
               <Route path="/todos" element={<Todos />} />
               <Route path="/expenses" element={<Expenses />} />
-              <Route path="/hourlogs" element={<HourLogs />} />
+              <Route path="/sleep" element={<SleepTracker />} />
               <Route path="/focus" element={<Focus />} />
             </Route>
           </Route>

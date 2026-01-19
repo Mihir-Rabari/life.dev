@@ -31,6 +31,7 @@ import todoRoutes from './routes/todo.routes.js';
 import expenseRoutes from './routes/expense.routes.js';
 import hourlogRoutes from './routes/hourlog.routes.js';
 import focusRoutes from './routes/focus.routes.js';
+import sleepRoutes from './routes/sleep.routes.js';
 
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -41,6 +42,7 @@ app.use('/api/todos', todoRoutes);
 app.use('/api/expenses', expenseRoutes);
 app.use('/api/hourlogs', hourlogRoutes);
 app.use('/api/focus', focusRoutes);
+app.use('/api/sleep', sleepRoutes);
 // app.use('/api/hackathons', hackathonRoutes);
 // app.use('/api/leaves', leaveRoutes);
 // app.use('/api/college', collegeRoutes);
