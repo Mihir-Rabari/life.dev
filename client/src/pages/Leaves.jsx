@@ -5,7 +5,7 @@ import { format, differenceInDays } from 'date-fns';
 import toast from 'react-hot-toast';
 import {
     Calendar, Plus, HeartPulse, Palmtree, Trophy, User, FileText,
-    Clock, CheckCircle, XCircle, Check, Pencil, Trash2, Link2
+    Clock, CheckCircle, XCircle, Check, Pencil, Trash2, Link2, Building2
 } from 'lucide-react';
 
 const typeConfig = {
@@ -13,6 +13,7 @@ const typeConfig = {
     casual: { icon: Palmtree, color: 'border-info-500', badge: 'badge-info', bg: 'bg-info-50 text-info-600' },
     hackathon: { icon: Trophy, color: 'border-primary-500', badge: 'badge-primary', bg: 'bg-primary-50 text-primary-600' },
     personal: { icon: User, color: 'border-slate-400', badge: 'badge-neutral', bg: 'bg-slate-100 text-slate-600' },
+    holiday: { icon: Building2, color: 'border-success-500', badge: 'badge-success', bg: 'bg-success-50 text-success-600' },
     other: { icon: FileText, color: 'border-slate-400', badge: 'badge-neutral', bg: 'bg-slate-100 text-slate-600' }
 };
 

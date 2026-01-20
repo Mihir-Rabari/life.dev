@@ -9,7 +9,7 @@ const leaveSchema = new mongoose.Schema({
     },
     type: {
         type: String,
-        enum: ['sick', 'casual', 'hackathon', 'personal', 'other'],
+        enum: ['sick', 'casual', 'hackathon', 'personal', 'holiday', 'other'],
         required: true
     },
     startDate: {

@@ -19,6 +19,7 @@ import Todos from './pages/Todos';
 import Expenses from './pages/Expenses';
 import SleepTracker from './pages/SleepTracker';
 import Focus from './pages/Focus';
+import CalendarPage from './pages/CalendarPage';
 
 import './index.css';
 
@@ -48,6 +49,7 @@ export default function App() {
               <Route path="/expenses" element={<Expenses />} />
               <Route path="/sleep" element={<SleepTracker />} />
               <Route path="/focus" element={<Focus />} />
+              <Route path="/calendar" element={<CalendarPage />} />
             </Route>
           </Route>
 

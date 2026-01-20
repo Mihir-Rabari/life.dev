@@ -3,13 +3,14 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
     LayoutDashboard, Trophy, Calendar, GraduationCap, CheckSquare,
-    Wallet, Moon, Target, LogOut, Menu, X
+    Wallet, Moon, Target, LogOut, Menu, X, CalendarDays, Palmtree
 } from 'lucide-react';
 
 const navItems = [
     { path: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
+    { path: '/calendar', label: 'Calendar', Icon: CalendarDays },
     { path: '/hackathons', label: 'Hackathons', Icon: Trophy },
-    { path: '/leaves', label: 'Leaves', Icon: Calendar },
+    { path: '/leaves', label: 'Leaves', Icon: Palmtree },
     { path: '/college', label: 'College', Icon: GraduationCap },
     { path: '/todos', label: 'Todos', Icon: CheckSquare },
     { path: '/expenses', label: 'Expenses', Icon: Wallet },

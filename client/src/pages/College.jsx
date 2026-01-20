@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { collegeService } from '../services/dataServices';
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isToday, getDay, addMonths, subMonths } from 'date-fns';
+import { collegeService, leaveService } from '../services/dataServices';
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, isToday, getDay, addMonths, subMonths, isWithinInterval, parseISO } from 'date-fns';
 import toast from 'react-hot-toast';
 import {
     GraduationCap, BookOpen, CheckCircle, ClipboardList, Plus, ChevronLeft,
     ChevronRight, X, XCircle, Clock, AlertTriangle, Trash2, Check, User,
-    TrendingUp, Target, Calendar, Save, Loader2
+    TrendingUp, Target, Calendar, Save, Loader2, Building2, Filter
 } from 'lucide-react';
 
 const tabConfig = [
@@ -21,15 +21,17 @@ export default function College() {
     const [attendance, setAttendance] = useState([]);
     const [assignments, setAssignments] = useState([]);
     const [calendarData, setCalendarData] = useState({});
+    const [holidays, setHolidays] = useState([]);
     const [currentMonth, setCurrentMonth] = useState(new Date());
     const [selectedDate, setSelectedDate] = useState(null);
+    const [selectedSubjects, setSelectedSubjects] = useState([]);
     const [selectedRecords, setSelectedRecords] = useState([]);
     const [showDialog, setShowDialog] = useState(null);
     const [formData, setFormData] = useState({});
     const [loading, setLoading] = useState(true);
 
     useEffect(() => { fetchAll(); }, []);
-    useEffect(() => { if (tab === 'attendance') fetchCalendar(); }, [currentMonth, tab]);
+    useEffect(() => { if (tab === 'attendance') { fetchCalendar(); fetchHolidays(); } }, [currentMonth, tab]);
 
     const fetchAll = async () => {
         try {
@@ -57,6 +59,22 @@ export default function College() {
             setCalendarData(res.data.data);
         } catch (error) {
             console.error('Failed to fetch calendar data');
+        }
+    };
+
+    const fetchHolidays = async () => {
+        try {
+            const res = await leaveService.getAll();
+            // Filter holidays for current month
+            const monthStart = startOfMonth(currentMonth);
+            const monthEnd = endOfMonth(currentMonth);
+            const holidayLeaves = res.data.data.filter(l =>
+                l.type === 'holiday' &&
+                isWithinInterval(parseISO(l.startDate), { start: monthStart, end: monthEnd })
+            );
+            setHolidays(holidayLeaves);
+        } catch (error) {
+            console.error('Failed to fetch holidays');
         }
     };
 
@@ -130,23 +148,52 @@ export default function College() {
         } catch (error) { toast.error('Failed'); }
     };
 
+    const toggleSubjectFilter = (subjectId) => {
+        setSelectedSubjects(prev =>
+            prev.includes(subjectId)
+                ? prev.filter(id => id !== subjectId)
+                : [...prev, subjectId]
+        );
+    };
+
     // Calendar helpers
     const monthStart = startOfMonth(currentMonth);
     const monthEnd = endOfMonth(currentMonth);
     const calendarDays = eachDayOfInterval({ start: monthStart, end: monthEnd });
     const startDayOfWeek = getDay(monthStart);
 
+    // Check if date has holiday
+    const hasHoliday = (dateStr) => {
+        return holidays.some(h => {
+            const start = h.startDate.split('T')[0];
+            const end = h.endDate.split('T')[0];
+            return dateStr >= start && dateStr <= end;
+        });
+    };
+
+    // Filter calendar data by selected subjects
+    const getFilteredRecords = (dateStr) => {
+        const records = calendarData[dateStr] || [];
+        if (selectedSubjects.length === 0) return records;
+        return records.filter(r => selectedSubjects.includes(r.subject._id));
+    };
+
+    // Green to Red heatmap gradient
     const getDateHeatmapColor = (dateStr) => {
-        const records = calendarData[dateStr];
-        if (!records || records.length === 0) return 'bg-slate-100';
+        const records = getFilteredRecords(dateStr);
+        if (!records || records.length === 0) return 'bg-slate-100 hover:bg-slate-200';
 
         const present = records.filter(r => r.status === 'present').length;
         const total = records.length;
         const ratio = present / total;
 
-        if (ratio === 1) return 'bg-success-200 hover:bg-success-300';
-        if (ratio >= 0.5) return 'bg-warning-200 hover:bg-warning-300';
-        return 'bg-danger-200 hover:bg-danger-300';
+        // Gradient from green (100%) to red (0%)
+        if (ratio === 1) return 'bg-green-400 hover:bg-green-500 text-white';
+        if (ratio >= 0.8) return 'bg-green-300 hover:bg-green-400';
+        if (ratio >= 0.6) return 'bg-yellow-300 hover:bg-yellow-400';
+        if (ratio >= 0.4) return 'bg-orange-300 hover:bg-orange-400';
+        if (ratio >= 0.2) return 'bg-orange-400 hover:bg-orange-500';
+        return 'bg-red-400 hover:bg-red-500 text-white';
     };
 
     // Calculate classes needed to reach target
@@ -155,15 +202,14 @@ export default function College() {
         const currentPercentage = (present / total) * 100;
         if (currentPercentage >= target) return 0;
 
-        // Formula: (present + x) / (total + x) >= target/100
-        // present + x >= (target/100) * (total + x)
-        // present + x >= (target*total/100) + (target*x/100)
-        // x - (target*x/100) >= (target*total/100) - present
-        // x * (1 - target/100) >= (target*total/100) - present
-        // x >= ((target*total/100) - present) / (1 - target/100)
-
         const needed = Math.ceil(((target * total / 100) - present) / (1 - target / 100));
         return Math.max(0, needed);
+    };
+
+    // Get filtered attendance stats
+    const getFilteredStats = () => {
+        if (selectedSubjects.length === 0) return attendance;
+        return attendance.filter(a => selectedSubjects.includes(a.subject._id));
     };
 
     if (loading) {
@@ -276,9 +322,47 @@ export default function College() {
                         )}
                     </div>
 
-                    <div className="grid gap-6 lg:grid-cols-2">
-                        {/* Calendar */}
+                    {/* Subject Filters */}
+                    {subjects.length > 0 && (
                         <div className="card">
+                            <h4 className="text-sm font-medium text-slate-600 mb-3 flex items-center gap-2">
+                                <Filter className="w-4 h-4" /> Filter by Subject
+                            </h4>
+                            <div className="flex flex-wrap gap-2">
+                                {subjects.map(s => {
+                                    const isSelected = selectedSubjects.includes(s._id);
+                                    const att = attendance.find(a => a.subject._id === s._id);
+                                    return (
+                                        <button
+                                            key={s._id}
+                                            onClick={() => toggleSubjectFilter(s._id)}
+                                            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${isSelected
+                                                    ? 'bg-primary-500 text-white'
+                                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                                }`}
+                                        >
+                                            <span>{s.name}</span>
+                                            <span className={`text-xs ${isSelected ? 'text-primary-100' : 'text-slate-400'}`}>
+                                                {att?.percentage || 0}%
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                                {selectedSubjects.length > 0 && (
+                                    <button
+                                        onClick={() => setSelectedSubjects([])}
+                                        className="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-200 text-slate-600 hover:bg-slate-300"
+                                    >
+                                        Clear All
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="grid gap-6 lg:grid-cols-3">
+                        {/* Calendar */}
+                        <div className="card lg:col-span-2">
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="font-semibold text-slate-800 flex items-center gap-2">
                                     <Calendar className="w-5 h-5 text-primary-500" /> Attendance Calendar
@@ -287,7 +371,7 @@ export default function College() {
                                     <button onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="p-2 hover:bg-slate-100 rounded-lg">
                                         <ChevronLeft className="w-5 h-5" />
                                     </button>
-                                    <span className="font-medium text-slate-700 min-w-[120px] text-center">
+                                    <span className="font-medium text-slate-700 min-w-[140px] text-center">
                                         {format(currentMonth, 'MMMM yyyy')}
                                     </span>
                                     <button onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="p-2 hover:bg-slate-100 rounded-lg">
@@ -297,10 +381,13 @@ export default function College() {
                             </div>
 
                             {/* Legend */}
-                            <div className="flex gap-4 mb-4 text-xs">
-                                <div className="flex items-center gap-1"><div className="w-3 h-3 rounded bg-success-200"></div> All Present</div>
-                                <div className="flex items-center gap-1"><div className="w-3 h-3 rounded bg-warning-200"></div> Partial</div>
-                                <div className="flex items-center gap-1"><div className="w-3 h-3 rounded bg-danger-200"></div> Mostly Absent</div>
+                            <div className="flex flex-wrap gap-3 mb-4 text-xs">
+                                <div className="flex items-center gap-1"><div className="w-3 h-3 rounded bg-green-400"></div> 100%</div>
+                                <div className="flex items-center gap-1"><div className="w-3 h-3 rounded bg-green-300"></div> 80%+</div>
+                                <div className="flex items-center gap-1"><div className="w-3 h-3 rounded bg-yellow-300"></div> 60%+</div>
+                                <div className="flex items-center gap-1"><div className="w-3 h-3 rounded bg-orange-300"></div> 40%+</div>
+                                <div className="flex items-center gap-1"><div className="w-3 h-3 rounded bg-red-400"></div> &lt;40%</div>
+                                <div className="flex items-center gap-1"><div className="w-3 h-3 rounded bg-slate-100 ring-2 ring-success-500"></div> Holiday</div>
                             </div>
 
                             {/* Calendar Grid */}
@@ -317,20 +404,28 @@ export default function College() {
                                 {/* Calendar days */}
                                 {calendarDays.map(day => {
                                     const dateStr = format(day, 'yyyy-MM-dd');
-                                    const hasRecords = calendarData[dateStr]?.length > 0;
+                                    const records = getFilteredRecords(dateStr);
+                                    const hasRecords = records.length > 0;
                                     const isSelected = selectedDate === dateStr;
+                                    const isHoliday = hasHoliday(dateStr);
 
                                     return (
                                         <button
                                             key={dateStr}
                                             onClick={() => setSelectedDate(isSelected ? null : dateStr)}
-                                            className={`aspect-square rounded-lg text-sm font-medium transition-all flex items-center justify-center
-                                                ${isToday(day) ? 'ring-2 ring-primary-500' : ''}
+                                            className={`aspect-square rounded-lg text-sm font-medium transition-all flex flex-col items-center justify-center relative
+                                                ${isToday(day) ? 'ring-2 ring-primary-500 ring-offset-1' : ''}
                                                 ${isSelected ? 'ring-2 ring-primary-500 bg-primary-100' : getDateHeatmapColor(dateStr)}
-                                                ${hasRecords ? 'cursor-pointer' : 'cursor-default'}
+                                                ${isHoliday ? 'ring-2 ring-success-500' : ''}
                                             `}
                                         >
-                                            {format(day, 'd')}
+                                            <span>{format(day, 'd')}</span>
+                                            {hasRecords && (
+                                                <span className="text-[9px] opacity-70">{records.length}</span>
+                                            )}
+                                            {isHoliday && (
+                                                <div className="absolute top-0.5 right-0.5 w-2 h-2 bg-success-500 rounded-full"></div>
+                                            )}
                                         </button>
                                     );
                                 })}
@@ -342,19 +437,26 @@ export default function College() {
                             {selectedDate ? (
                                 <>
                                     <div className="flex items-center justify-between mb-4">
-                                        <h3 className="font-semibold text-slate-800">
-                                            {format(new Date(selectedDate), 'EEEE, MMMM d, yyyy')}
+                                        <h3 className="font-semibold text-slate-800 text-sm">
+                                            {format(new Date(selectedDate), 'EEE, MMM d')}
                                         </h3>
                                         <button onClick={() => setSelectedDate(null)} className="text-slate-400 hover:text-slate-600">
-                                            <X className="w-5 h-5" />
+                                            <X className="w-4 h-4" />
                                         </button>
                                     </div>
 
-                                    {calendarData[selectedDate]?.length > 0 ? (
-                                        <div className="space-y-2">
-                                            {calendarData[selectedDate].map(record => (
-                                                <div key={record._id} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-                                                    <div className="flex items-center gap-3">
+                                    {hasHoliday(selectedDate) && (
+                                        <div className="mb-3 p-2 bg-success-50 rounded-lg text-sm text-success-700 flex items-center gap-2">
+                                            <Building2 className="w-4 h-4" />
+                                            Holiday
+                                        </div>
+                                    )}
+
+                                    {getFilteredRecords(selectedDate).length > 0 ? (
+                                        <div className="space-y-2 max-h-80 overflow-y-auto">
+                                            {getFilteredRecords(selectedDate).map(record => (
+                                                <div key={record._id} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg text-sm">
+                                                    <div className="flex items-center gap-2">
                                                         <input
                                                             type="checkbox"
                                                             checked={selectedRecords.includes(record._id)}
@@ -365,19 +467,16 @@ export default function College() {
                                                                     setSelectedRecords(selectedRecords.filter(id => id !== record._id));
                                                                 }
                                                             }}
-                                                            className="w-4 h-4 rounded"
+                                                            className="w-3 h-3 rounded"
                                                         />
-                                                        <div className={`p-2 rounded-lg ${record.status === 'present' ? 'bg-success-100' :
+                                                        <div className={`p-1 rounded ${record.status === 'present' ? 'bg-success-100' :
                                                                 record.status === 'absent' ? 'bg-danger-100' : 'bg-warning-100'
                                                             }`}>
-                                                            {record.status === 'present' ? <CheckCircle className="w-4 h-4 text-success-600" /> :
-                                                                record.status === 'absent' ? <XCircle className="w-4 h-4 text-danger-600" /> :
-                                                                    <Clock className="w-4 h-4 text-warning-600" />}
+                                                            {record.status === 'present' ? <CheckCircle className="w-3 h-3 text-success-600" /> :
+                                                                record.status === 'absent' ? <XCircle className="w-3 h-3 text-danger-600" /> :
+                                                                    <Clock className="w-3 h-3 text-warning-600" />}
                                                         </div>
-                                                        <div>
-                                                            <p className="font-medium text-slate-800">{record.subject.name}</p>
-                                                            <p className="text-xs text-slate-500 capitalize">{record.status}</p>
-                                                        </div>
+                                                        <span className="font-medium text-slate-700 truncate max-w-[100px]">{record.subject.name}</span>
                                                     </div>
                                                     <div className="flex gap-1">
                                                         <button
@@ -390,89 +489,71 @@ export default function College() {
                                                                 });
                                                                 setShowDialog('attendance');
                                                             }}
-                                                            className="btn btn-secondary btn-sm"
+                                                            className="p-1 text-slate-400 hover:text-primary-500"
                                                         >
                                                             Edit
                                                         </button>
                                                         <button
                                                             onClick={() => handleDeleteAttendance(record._id)}
-                                                            className="btn btn-danger btn-sm"
+                                                            className="p-1 text-slate-400 hover:text-danger-500"
                                                         >
                                                             <Trash2 className="w-3 h-3" />
                                                         </button>
                                                     </div>
                                                 </div>
                                             ))}
-                                            <button
-                                                onClick={() => {
-                                                    setFormData({ subjectId: '', date: selectedDate, status: 'present' });
-                                                    setShowDialog('attendance');
-                                                }}
-                                                className="btn btn-secondary w-full mt-2"
-                                            >
-                                                <Plus className="w-4 h-4" /> Add More for This Day
-                                            </button>
                                         </div>
                                     ) : (
-                                        <div className="text-center py-8">
-                                            <Calendar className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                                            <p className="text-slate-500 mb-4">No attendance recorded for this day</p>
-                                            <button
-                                                onClick={() => {
-                                                    setFormData({ subjectId: '', date: selectedDate, status: 'present' });
-                                                    setShowDialog('attendance');
-                                                }}
-                                                className="btn btn-primary"
-                                            >
-                                                <Plus className="w-4 h-4" /> Mark Attendance
-                                            </button>
+                                        <div className="text-center py-4">
+                                            <p className="text-slate-400 text-sm mb-3">No records</p>
                                         </div>
                                     )}
+                                    <button
+                                        onClick={() => {
+                                            setFormData({ subjectId: '', date: selectedDate, status: 'present' });
+                                            setShowDialog('attendance');
+                                        }}
+                                        className="btn btn-secondary btn-sm w-full mt-3"
+                                    >
+                                        <Plus className="w-3 h-3" /> Add
+                                    </button>
                                 </>
                             ) : (
                                 <>
-                                    <h3 className="font-semibold text-slate-800 mb-4 flex items-center gap-2">
-                                        <TrendingUp className="w-5 h-5 text-primary-500" /> Attendance Stats
+                                    <h3 className="font-semibold text-slate-800 mb-4 flex items-center gap-2 text-sm">
+                                        <TrendingUp className="w-4 h-4 text-primary-500" /> Stats
                                     </h3>
-                                    {attendance.length === 0 ? (
-                                        <div className="text-center py-8">
-                                            <CheckCircle className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                                            <p className="text-slate-500">No attendance records yet</p>
+                                    {getFilteredStats().length === 0 ? (
+                                        <div className="text-center py-4">
+                                            <p className="text-slate-400 text-sm">No records</p>
                                         </div>
                                     ) : (
-                                        <div className="space-y-3">
-                                            {attendance.map(a => {
+                                        <div className="space-y-2 max-h-96 overflow-y-auto">
+                                            {getFilteredStats().map(a => {
                                                 const meetsTarget = a.percentage >= a.subject.targetAttendance;
                                                 const classesNeeded = getClassesNeeded(a.present, a.total, a.subject.targetAttendance);
 
                                                 return (
-                                                    <div key={a.subject._id} className="p-3 bg-slate-50 rounded-xl">
-                                                        <div className="flex items-center justify-between mb-2">
-                                                            <span className="font-medium text-slate-800">{a.subject.name}</span>
-                                                            <div className="flex items-center gap-2">
-                                                                <span className={`text-lg font-bold ${meetsTarget ? 'text-success-600' : 'text-danger-600'}`}>
-                                                                    {a.percentage}%
-                                                                </span>
-                                                                {meetsTarget ?
-                                                                    <CheckCircle className="w-5 h-5 text-success-500" /> :
-                                                                    <AlertTriangle className="w-5 h-5 text-danger-500" />
-                                                                }
-                                                            </div>
+                                                    <div key={a.subject._id} className="p-2 bg-slate-50 rounded-lg">
+                                                        <div className="flex items-center justify-between mb-1">
+                                                            <span className="font-medium text-slate-700 text-sm truncate max-w-[120px]">{a.subject.name}</span>
+                                                            <span className={`text-sm font-bold ${meetsTarget ? 'text-success-600' : 'text-danger-600'}`}>
+                                                                {a.percentage}%
+                                                            </span>
                                                         </div>
-                                                        <div className="progress-bar mb-2">
+                                                        <div className="progress-bar h-1 mb-1">
                                                             <div
                                                                 className={`progress-fill ${meetsTarget ? 'bg-success-500' : 'bg-danger-500'}`}
                                                                 style={{ width: `${Math.min(a.percentage, 100)}%` }}
                                                             />
                                                         </div>
-                                                        <div className="flex justify-between text-xs text-slate-500">
-                                                            <span>{a.present}/{a.total} classes</span>
-                                                            <span>Target: {a.subject.targetAttendance}%</span>
+                                                        <div className="text-xs text-slate-400">
+                                                            {a.present}/{a.total} • Target: {a.subject.targetAttendance}%
                                                         </div>
                                                         {!meetsTarget && classesNeeded > 0 && (
-                                                            <div className="mt-2 p-2 bg-warning-50 rounded-lg text-xs text-warning-700 flex items-center gap-1">
+                                                            <div className="mt-1 text-xs text-warning-600 flex items-center gap-1">
                                                                 <AlertTriangle className="w-3 h-3" />
-                                                                Attend <strong>{classesNeeded}</strong> more class{classesNeeded > 1 ? 'es' : ''} to reach {a.subject.targetAttendance}%
+                                                                Need {classesNeeded} more
                                                             </div>
                                                         )}
                                                     </div>

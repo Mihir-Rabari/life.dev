@@ -6,15 +6,16 @@ import { differenceInDays } from 'date-fns';
 import {
     ArrowLeft, Calendar, HeartPulse, Palmtree, Trophy, User,
     FileText, Clock, CheckCircle, XCircle, Check, Link2, AlertTriangle,
-    Save, Loader2
+    Save, Loader2, Building2
 } from 'lucide-react';
 
 const typeConfig = {
     sick: { icon: HeartPulse, color: 'bg-danger-50 border-danger-300 text-danger-700' },
     casual: { icon: Palmtree, color: 'bg-info-50 border-info-300 text-info-700' },
     hackathon: { icon: Trophy, color: 'bg-primary-50 border-primary-300 text-primary-700' },
-    personal: { icon: User, color: 'bg-indigo-100 border-indigo-300 text-indigo-700' },
-    other: { icon: FileText, color: 'bg-gray-200 border-gray-400 text-gray-700' }
+    personal: { icon: User, color: 'bg-slate-100 border-slate-300 text-slate-700' },
+    holiday: { icon: Building2, color: 'bg-success-50 border-success-300 text-success-700' },
+    other: { icon: FileText, color: 'bg-slate-100 border-slate-300 text-slate-700' }
 };
 
 const statusConfig = {
@@ -139,7 +140,7 @@ export default function LeaveForm() {
                     <h3 className="font-semibold text-slate-700 flex items-center gap-2 mb-4">
                         <FileText className="w-5 h-5 text-primary-500" /> Leave Type
                     </h3>
-                    <div className="grid grid-cols-5 gap-2">
+                    <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
                         {Object.entries(typeConfig).map(([key, { icon: Icon, color }]) => (
                             <button
                                 key={key}
