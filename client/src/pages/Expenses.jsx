@@ -219,8 +219,8 @@ export default function Expenses() {
                                                 type="button"
                                                 onClick={() => setFormData({ ...formData, category: key })}
                                                 className={`py-2 rounded-xl border-2 text-xs font-medium capitalize transition-all flex flex-col items-center gap-1 ${formData.category === key
-                                                        ? bg + ' border-primary-300 ring-2 ring-primary-200'
-                                                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                                                    ? bg + ' border-primary-300 ring-2 ring-primary-200'
+                                                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                                                     }`}
                                             >
                                                 <Icon className="w-4 h-4" />

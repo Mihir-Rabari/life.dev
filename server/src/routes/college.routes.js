@@ -296,6 +296,175 @@ router.delete('/attendance/:id', async (req, res) => {
     }
 });
 
+/**
+ * @route   PUT /api/college/attendance/:id
+ * @desc    Update attendance record
+ * @access  Private
+ */
+router.put('/attendance/:id', async (req, res) => {
+    try {
+        let attendance = await Attendance.findById(req.params.id);
+
+        if (!attendance || attendance.userId.toString() !== req.user.id) {
+            return res.status(404).json({
+                success: false,
+                message: 'Attendance record not found'
+            });
+        }
+
+        attendance = await Attendance.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true, runValidators: true }
+        ).populate('subjectId', 'name code');
+
+        res.json({
+            success: true,
+            data: attendance
+        });
+    } catch (error) {
+        console.error('Update attendance error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error updating attendance record'
+        });
+    }
+});
+
+/**
+ * @route   POST /api/college/attendance/bulk
+ * @desc    Bulk create/update attendance
+ * @access  Private
+ */
+router.post('/attendance/bulk', async (req, res) => {
+    try {
+        const { records } = req.body; // Array of { subjectId, date, status }
+
+        if (!records || !Array.isArray(records)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Records array is required'
+            });
+        }
+
+        const results = [];
+        for (const record of records) {
+            // Check if attendance already exists for this subject/date
+            const existingAttendance = await Attendance.findOne({
+                userId: req.user.id,
+                subjectId: record.subjectId,
+                date: new Date(record.date)
+            });
+
+            if (existingAttendance) {
+                // Update existing
+                existingAttendance.status = record.status;
+                await existingAttendance.save();
+                results.push(existingAttendance);
+            } else {
+                // Create new
+                const newAttendance = await Attendance.create({
+                    userId: req.user.id,
+                    subjectId: record.subjectId,
+                    date: record.date,
+                    status: record.status
+                });
+                results.push(newAttendance);
+            }
+        }
+
+        res.json({
+            success: true,
+            count: results.length,
+            data: results
+        });
+    } catch (error) {
+        console.error('Bulk attendance error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error processing bulk attendance'
+        });
+    }
+});
+
+/**
+ * @route   DELETE /api/college/attendance/bulk
+ * @desc    Bulk delete attendance
+ * @access  Private
+ */
+router.delete('/attendance/bulk', async (req, res) => {
+    try {
+        const { ids } = req.body;
+
+        if (!ids || !Array.isArray(ids)) {
+            return res.status(400).json({
+                success: false,
+                message: 'IDs array is required'
+            });
+        }
+
+        await Attendance.deleteMany({
+            _id: { $in: ids },
+            userId: req.user.id
+        });
+
+        res.json({
+            success: true,
+            message: `Deleted ${ids.length} records`
+        });
+    } catch (error) {
+        console.error('Bulk delete attendance error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error deleting attendance records'
+        });
+    }
+});
+
+/**
+ * @route   GET /api/college/attendance/calendar
+ * @desc    Get attendance data for calendar view (by month)
+ * @access  Private
+ */
+router.get('/attendance/calendar', async (req, res) => {
+    try {
+        const { year, month } = req.query;
+        const startDate = new Date(year, month - 1, 1);
+        const endDate = new Date(year, month, 0, 23, 59, 59);
+
+        const attendance = await Attendance.find({
+            userId: req.user.id,
+            date: { $gte: startDate, $lte: endDate }
+        }).populate('subjectId', 'name code targetAttendance');
+
+        // Group by date
+        const byDate = {};
+        attendance.forEach(record => {
+            const dateKey = record.date.toISOString().split('T')[0];
+            if (!byDate[dateKey]) {
+                byDate[dateKey] = [];
+            }
+            byDate[dateKey].push({
+                _id: record._id,
+                subject: record.subjectId,
+                status: record.status,
+                date: record.date
+            });
+        });
+
+        res.json({
+            success: true,
+            data: byDate
+        });
+    } catch (error) {
+        console.error('Get calendar attendance error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error fetching calendar attendance'
+        });
+    }
+});
+
 // ========== ASSIGNMENTS ==========
 
 /**

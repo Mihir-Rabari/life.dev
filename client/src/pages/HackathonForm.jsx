@@ -3,21 +3,56 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { hackathonService } from '../services/dataServices';
 import toast from 'react-hot-toast';
 import {
-    ArrowLeft, Trophy, Eye, FileEdit, Send, Star, Flame,
-    CheckCircle, XCircle, LogOut, Calendar, Link2, FileText,
-    Users, Award, Save, Loader2, Info
+    ArrowLeft, Trophy, Eye, Send, Star, Flame,
+    XCircle, LogOut, Calendar, Link2, FileText,
+    Award, Save, Loader2, Info, CheckCircle2, Check, CheckCheck
 } from 'lucide-react';
 
 const statusConfig = {
-    interested: { icon: Eye, color: 'bg-slate-100 border-slate-300 text-slate-700' },
-    registered: { icon: FileEdit, color: 'bg-info-50 border-info-300 text-info-700' },
-    submitted: { icon: Send, color: 'bg-primary-50 border-primary-300 text-primary-700' },
-    shortlisted: { icon: Star, color: 'bg-warning-50 border-warning-300 text-warning-700' },
-    finalist: { icon: Flame, color: 'bg-primary-50 border-primary-300 text-primary-700' },
-    winner: { icon: Trophy, color: 'bg-success-50 border-success-300 text-success-700' },
-    participant: { icon: CheckCircle, color: 'bg-info-50 border-info-300 text-info-700' },
-    rejected: { icon: XCircle, color: 'bg-danger-50 border-danger-300 text-danger-700' },
-    withdrawn: { icon: LogOut, color: 'bg-slate-100 border-slate-300 text-slate-700' }
+    interested: {
+        icon: Eye,
+        color: "bg-slate-100 border-slate-300 text-slate-700"
+    },
+
+    registered: {
+        icon: Check,
+        color: "bg-blue-50 border-blue-300 text-blue-700"
+    },
+
+    submitted: {
+        icon: Send,
+        color: "bg-indigo-50 border-indigo-300 text-indigo-700"
+    },
+
+    shortlisted: {
+        icon: CheckCheck,
+        color: "bg-amber-50 border-amber-300 text-amber-700"
+    },
+
+    finalist: {
+        icon: Flame,
+        color: "bg-orange-50 border-orange-300 text-orange-700"
+    },
+
+    winner: {
+        icon: Trophy,
+        color: "bg-emerald-50 border-emerald-400 text-emerald-700"
+    },
+
+    participant: {
+        icon: CheckCircle2,
+        color: "bg-cyan-50 border-cyan-300 text-cyan-700"
+    },
+
+    rejected: {
+        icon: XCircle,
+        color: "bg-rose-50 border-rose-300 text-rose-700"
+    },
+
+    withdrawn: {
+        icon: LogOut,
+        color: "bg-zinc-100 border-zinc-300 text-zinc-700"
+    }
 };
 
 export default function HackathonForm() {
@@ -148,7 +183,7 @@ export default function HackathonForm() {
                                 type="button"
                                 onClick={() => setFormData({ ...formData, status: key })}
                                 className={`py-3 px-3 rounded-xl border-2 font-medium text-sm capitalize transition-all flex items-center justify-center gap-2 ${formData.status === key
-                                    ? color + ' ring-2 ring-offset-1 ring-primary-300'
+                                    ? color + ''
                                     : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                                     }`}
                             >

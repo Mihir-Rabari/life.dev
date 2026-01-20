@@ -13,15 +13,15 @@ const typeConfig = {
     sick: { icon: HeartPulse, color: 'bg-danger-50 border-danger-300 text-danger-700' },
     casual: { icon: Palmtree, color: 'bg-info-50 border-info-300 text-info-700' },
     hackathon: { icon: Trophy, color: 'bg-primary-50 border-primary-300 text-primary-700' },
-    personal: { icon: User, color: 'bg-slate-100 border-slate-300 text-slate-700' },
-    other: { icon: FileText, color: 'bg-slate-100 border-slate-300 text-slate-700' }
+    personal: { icon: User, color: 'bg-indigo-100 border-indigo-300 text-indigo-700' },
+    other: { icon: FileText, color: 'bg-gray-200 border-gray-400 text-gray-700' }
 };
 
 const statusConfig = {
     planned: { icon: Clock, color: 'bg-info-50 border-info-300 text-info-700' },
     approved: { icon: CheckCircle, color: 'bg-success-50 border-success-300 text-success-700' },
     rejected: { icon: XCircle, color: 'bg-danger-50 border-danger-300 text-danger-700' },
-    completed: { icon: Check, color: 'bg-slate-100 border-slate-300 text-slate-700' }
+    completed: { icon: Check, color: 'bg-green-100 border-green-300 text-green-700' }
 };
 
 export default function LeaveForm() {
@@ -96,7 +96,7 @@ export default function LeaveForm() {
         : 0;
 
     return (
-        <div className="max-w-xl mx-auto space-y-6">
+        <div className="max-w-xl mx-auto space-y-6 contents">
             {/* Back Button */}
             <button onClick={() => navigate('/leaves')} className="flex items-center gap-2 text-slate-500 hover:text-primary-500 transition-colors font-medium">
                 <ArrowLeft className="w-4 h-4" /> Back to Leaves
@@ -147,7 +147,7 @@ export default function LeaveForm() {
                                 onClick={() => !isAuto && setFormData({ ...formData, type: key })}
                                 disabled={isAuto}
                                 className={`py-3 rounded-xl border-2 font-medium text-sm capitalize transition-all flex flex-col items-center gap-1 ${formData.type === key
-                                    ? color + ' ring-2 ring-offset-1 ring-primary-300'
+                                    ? color + ''
                                     : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                                     } ${isAuto ? 'opacity-50 cursor-not-allowed' : ''}`}
                             >
@@ -187,7 +187,7 @@ export default function LeaveForm() {
                                 type="button"
                                 onClick={() => setFormData({ ...formData, status: key })}
                                 className={`py-3 rounded-xl border-2 font-medium text-sm capitalize transition-all flex flex-col items-center gap-1 ${formData.status === key
-                                    ? color + ' ring-2 ring-offset-1 ring-primary-300'
+                                    ? color + ''
                                     : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                                     }`}
                             >
