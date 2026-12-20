@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { connectDb, seed, store, type Collection } from "./store.js";
+import { registerAiRoutes } from "./ai.js";
 
 const app = express();
 app.use(cors()); app.use(express.json({ limit: "1mb" }));
@@ -35,7 +36,7 @@ app.post("/api/auth/login", async (req, res) => {
   res.json({ token: sign({ id: u.id, email }), user: { id: u.id, email, name: u.name } });
 });
 
-const cols: Collection[] = ["todos", "notes", "events", "focus", "content", "habits", "money", "inboxfm", "expenses", "budgets", "goals", "journal", "bookmarks", "contacts", "learning", "subscriptions", "reminders", "projects", "tickets"];
+const cols: Collection[] = ["todos", "notes", "events", "focus", "content", "habits", "money", "inboxfm", "expenses", "budgets", "goals", "journal", "bookmarks", "contacts", "learning", "subscriptions", "reminders", "projects", "tickets", "memories", "canvases"];
 for (const c of cols) {
   app.get(`/api/${c}`, auth, async (req, res) => {
     let rows = await store.list(c);
@@ -161,6 +162,9 @@ app.get("/api/scoreboard", auth, async (_req, res) => {
     journalToday: journal.some(j => String(j.date || "").slice(0,10) === today),
   });
 });
+// ---- Sarvam AI agent: GET /api/ai/status, POST /api/ai/chat (actions are proposals, never auto-executed) ----
+registerAiRoutes(app, auth);
+
 function streak(dates: string[]) {
   const set = new Set(dates); let n = 0; const d = new Date();
   if (!set.has(d.toISOString().slice(0, 10))) d.setDate(d.getDate() - 1);
