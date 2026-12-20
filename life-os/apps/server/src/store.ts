@@ -1,11 +1,11 @@
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
 
-export type Collection = "todos"|"notes"|"events"|"focus"|"content"|"habits"|"money"|"inboxfm"|"users"|"expenses"|"budgets"|"goals"|"journal"|"bookmarks"|"contacts"|"learning"|"subscriptions"|"reminders"|"projects"|"tickets";
+export type Collection = "todos"|"notes"|"events"|"focus"|"content"|"habits"|"money"|"inboxfm"|"users"|"expenses"|"budgets"|"goals"|"journal"|"bookmarks"|"contacts"|"learning"|"subscriptions"|"reminders"|"projects"|"tickets"|"memories"|"canvases";
 export interface Doc { id: string; createdAt: string; [k: string]: unknown }
 
 const schemas: Record<Collection, mongoose.Schema> = Object.fromEntries(
-  (["todos","notes","events","focus","content","habits","money","inboxfm","users","expenses","budgets","goals","journal","bookmarks","contacts","learning","subscriptions","reminders","projects","tickets"] as Collection[])
+  (["todos","notes","events","focus","content","habits","money","inboxfm","users","expenses","budgets","goals","journal","bookmarks","contacts","learning","subscriptions","reminders","projects","tickets","memories","canvases"] as Collection[])
     .map(c => [c, new mongoose.Schema({ _id: String, data: mongoose.Schema.Types.Mixed }, { strict: false })])
 ) as Record<Collection, mongoose.Schema>;
 const models: Partial<Record<Collection, any>> = {};
@@ -106,6 +106,30 @@ export async function seed() {
       { title: "Finish Upwork signup (secure password entry)", due: day(0), done: false, repeat: "none" },
       { title: "Select life.dev in GitHub App, file issues", due: day(0), done: false, repeat: "none" },
       { title: "Night scoreboard report", due: day(0), done: false, repeat: "daily" },
+    ]],
+    // Memory shape: {title, body, tags[], pinned, source:"manual"|"agent"}
+    ["memories", [
+      { title: "Lock-in rules", body: "30-day lock-in 2026-12-20 → 2027-01-18: InboxFM growth + making money. Scoreboards: activated users, posts shipped, proposals, replies, first paid job. Vanity metrics don't count.", tags: ["lockin", "rules"], pinned: true, source: "manual" },
+      { title: "Post style preference", body: "Drafts raw, personal and unfiltered, take-first: lead with a clear arguable claim, no motivational fluff, never invent a personal story.", tags: ["content", "preference"], pinned: true, source: "manual" },
+    ]],
+    // Canvas shape: {title, description, isDefault, widgets:[{id,type,title,source,size,config}]}
+    // Widget types: stat|list|chart|table|text|progress|calendar. Sources are allowlisted
+    // (see ai.ts WIDGET_SOURCES); config is declarative only — no url/code keys, ever.
+    ["canvases", [
+      { title: "Lock-in HQ", description: "Daily lock-in command view: todos, goals, due dates, spend.", isDefault: true, widgets: [
+        { id: "w1", type: "stat", title: "Open todos", source: "todos", size: "sm", config: { filterField: "status", filterValue: "todo", aggregate: "count" } },
+        { id: "w2", type: "list", title: "Top todos", source: "todos", size: "md", config: { filterField: "status", filterValue: "todo", sortField: "due", sortDir: "asc", limit: 5 } },
+        { id: "w3", type: "progress", title: "Goals", source: "goals", size: "md", config: { labelField: "title", valueField: "progress", limit: 5 } },
+        { id: "w4", type: "calendar", title: "Due soon", source: "todos", size: "md", config: { field: "due", filterField: "status", filterValue: "todo" } },
+        { id: "w5", type: "text", title: "Lock-in rules", source: "memories", size: "md", config: { text: "InboxFM growth + making money. Scoreboards: activated users, posts shipped, proposals, replies, first paid job. Vanity metrics don't count." } },
+        { id: "w6", type: "stat", title: "Expenses (sum)", source: "expenses", size: "sm", config: { filterField: "kind", filterValue: "expense", aggregate: "sum", valueField: "amount" } },
+      ] },
+      { title: "Money + Content", description: "Spend by category, content pipeline and the money tracker.", isDefault: false, widgets: [
+        { id: "w1", type: "chart", title: "Expenses by category", source: "expenses", size: "lg", config: { groupBy: "category", aggregate: "sum", valueField: "amount", chartType: "bar" } },
+        { id: "w2", type: "list", title: "Content pipeline", source: "content", size: "md", config: { sortField: "createdAt", sortDir: "desc", limit: 6 } },
+        { id: "w3", type: "table", title: "Money tracker", source: "money", size: "lg", config: { limit: 8 } },
+        { id: "w4", type: "stat", title: "Content items", source: "content", size: "sm", config: { aggregate: "count" } },
+      ] },
     ]],
   ];
   for (const [c, rows] of seedRows) for (const r of rows) await store.create(c, r);

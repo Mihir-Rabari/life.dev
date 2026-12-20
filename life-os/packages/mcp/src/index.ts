@@ -51,4 +51,19 @@ server.tool("github_issues", "GitHub issues for repo owner/name via Life OS prox
 server.tool("github_prs", "GitHub PRs for repo owner/name via Life OS proxy", { repo: z.string().optional(), state: z.enum(["open","closed","all"]).optional() }, a => call(`/api/github/prs?repo=${encodeURIComponent(a.repo || "Mihir-Rabari/life.dev")}&state=${a.state || "all"}`));
 server.tool("github_repos", "List GitHub repos for user", { user: z.string().optional() }, a => call(`/api/github/repos?user=${encodeURIComponent(a.user || "Mihir-Rabari")}`));
 
+server.tool("memory_list", "List memories (pinned rules/preferences/facts the agent recalls), optional search", { q: z.string().optional() }, a => call(`/api/memories${a.q ? `?q=${encodeURIComponent(a.q)}` : ""}`));
+server.tool("memory_create", "Save a memory (preference/fact/decision); pin standing rules", { title: z.string(), body: z.string(), tags: z.array(z.string()).optional(), pinned: z.boolean().optional() }, a => post("/api/memories", { ...a, tags: a.tags ?? [], pinned: a.pinned ?? false, source: "manual" }));
+server.tool("canvas_list", "List canvases (widget dashboards) with their widget specs", {}, () => call("/api/canvases"));
+// Light structural validation only: cap 12 widgets, keep known keys, config must be a plain
+// object with url/code/html stripped. The server/UI treat widgets as declarative data.
+const cleanWidgets = (widgets?: Record<string, any>[]) => (widgets ?? [])
+  .filter(w => w && typeof w === "object" && !Array.isArray(w))
+  .slice(0, 12)
+  .map((w, i) => {
+    const config = (w.config && typeof w.config === "object" && !Array.isArray(w.config)) ? { ...w.config } : {};
+    delete config.url; delete config.code; delete config.html;
+    return { id: typeof w.id === "string" && w.id ? w.id : `w${i + 1}`, type: String(w.type || "text"), title: String(w.title || "Widget"), ...(w.source ? { source: String(w.source) } : {}), size: ["sm", "md", "lg"].includes(w.size) ? w.size : "md", config };
+  });
+server.tool("canvas_create", "Create a canvas dashboard. Widgets: [{type:stat|list|chart|table|text|progress|calendar,title,source,size:sm|md|lg,config}] — sources: todos|expenses|content|goals|habits|notes|money|inboxfm|projects|memories|scoreboard|github_issues|github_prs", { title: z.string(), description: z.string().optional(), widgets: z.array(z.record(z.any())).optional() }, a => post("/api/canvases", { title: a.title, description: a.description ?? "", isDefault: false, widgets: cleanWidgets(a.widgets) }));
+
 await server.connect(new StdioServerTransport());
