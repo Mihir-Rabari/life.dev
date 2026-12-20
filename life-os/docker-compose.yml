@@ -1,0 +1,19 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: lifeos-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - lifeos-mongo-data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: lifeos
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  lifeos-mongo-data:
